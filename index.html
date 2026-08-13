@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veresiye Defteri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#181209;
+    --sidebar:#1F1710;
+    --sidebar-border:#302416;
+    --surface:#241B12;
+    --surface-hover:#2C2116;
+    --border:#382A19;
+    --text:#F5ECDD;
+    --text-soft:#BBA88D;
+    --text-faint:#8C7A61;
+    --accent:#F2A65A;
+    --accent-ink:#2B1605;
+    --accent-soft:rgba(242,166,90,0.15);
+    --red:#F0876A;
+    --red-soft:rgba(240,135,106,0.15);
+    --green:#96C97C;
+    --green-soft:rgba(150,201,124,0.15);
+    --amber:#E8C15A;
+    --amber-soft:rgba(232,193,90,0.15);
+  }
+  html[data-theme="light"]{
+    --bg:#FAF6EF;
+    --sidebar:#F2E9DA;
+    --sidebar-border:#E2D3B8;
+    --surface:#FFFFFF;
+    --surface-hover:#F4ECDE;
+    --border:#E5D8C0;
+    --text:#241C10;
+    --text-soft:#6B5A40;
+    --text-faint:#9C8B6C;
+    --accent:#DB7F2E;
+    --accent-ink:#FFF8EF;
+    --accent-soft:rgba(219,127,46,0.12);
+    --red:#C6432B;
+    --red-soft:rgba(198,67,43,0.12);
+    --green:#3F7A34;
+    --green-soft:rgba(63,122,52,0.12);
+    --amber:#A5751A;
+    --amber-soft:rgba(165,117,26,0.12);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; height:100%; overflow:hidden; }
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  button, input{ font-family:'Inter',sans-serif; }
+
+  /* ---------- TITLE BAR ---------- */
+  #titlebar{
+    height:38px;
+    flex-shrink:0;
+    background:var(--sidebar);
+    border-bottom:1px solid var(--sidebar-border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    -webkit-app-region:drag;
+    user-select:none;
+  }
+  #titlebar-left{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding-left:12px;
+  }
+  .logo-mark{
+    width:18px; height:18px;
+    border-radius:5px;
+    background:var(--accent);
+    color:var(--accent-ink);
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:11px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  #titlebar-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:12.5px;
+    font-weight:500;
+    letter-spacing:0.2px;
+    color:var(--text-soft);
+  }
+  #titlebar-controls{
+    display:flex;
+    align-items:center;
+    height:100%;
+    -webkit-app-region:no-drag;
+  }
+  .tb-divider{ width:1px; height:16px; background:var(--border); margin:0 4px; }
+  .tb-btn{
+    width:42px; height:100%;
+    background:none; border:none;
+    color:var(--text-soft); font-size:13px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .tb-btn:hover{ background:var(--surface-hover); color:var(--text); }
+  .tb-btn.tb-close:hover{ background:#B91C1C; color:#fff; }
+  #tbLogout{ color:var(--accent); }
+  #tbLogout:hover{ background:var(--accent); color:var(--accent-ink); }
+
+  #mainArea{ position:relative; flex:1; min-height:0; display:flex; }
+
+  /* ---------- APP LAYOUT ---------- */
+  #app{ display:flex; flex:1; min-height:0; }
+
+  #cover{
+    width:272px;
+    flex-shrink:0;
+    background:var(--sidebar);
+    border-right:1px solid var(--sidebar-border);
+    padding:20px 16px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+  }
+  .brand-row{ display:flex; align-items:center; gap:9px; margin-bottom:20px; }
+  .brand-mark{
+    width:30px; height:30px; border-radius:8px;
+    background:var(--accent); color:var(--accent-ink);
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .brand-name{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:15px; color:var(--text); }
+
+  .total-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:16px;
+  }
+  .total-label{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:0.6px;
+    color:var(--text-faint); margin-bottom:5px;
+  }
+  .total-value{
+    font-family:'JetBrains Mono', monospace;
+    font-size:21px; font-weight:600; color:var(--text);
+  }
+
+  .stats-row{ display:flex; gap:8px; margin-bottom:12px; }
+  .stat-chip{
+    flex:1; background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:8px 6px; text-align:center;
+  }
+  .stat-chip span{
+    display:block; font-family:'JetBrains Mono', monospace;
+    font-size:16px; font-weight:700; color:var(--text);
+  }
+  .stat-chip label{
+    font-size:9.5px; text-transform:uppercase; letter-spacing:0.4px; color:var(--text-faint);
+  }
+  .stat-chip.stat-danger span{ color:var(--red); }
+
+  #reminders{ margin-bottom:16px; }
+  #reminders.hidden{ display:none; }
+  .reminders-label{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:0.6px;
+    color:var(--text-faint); margin-bottom:7px;
+  }
+  .reminder-item{
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:8px 10px; border-radius:9px;
+    background:var(--surface);
+    border-left:2px solid var(--amber);
+    margin-bottom:5px; cursor:pointer; font-size:12px;
+  }
+  .reminder-item.overdue{ border-left-color:var(--red); background:var(--red-soft); }
+  .reminder-item:hover{ background:var(--surface-hover); }
+  .reminder-name{ color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .reminder-date{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--amber); flex-shrink:0; }
+  .reminder-date.overdue{ color:var(--red); }
+
+  #search{
+    width:100%; padding:9px 11px; border-radius:9px;
+    border:1px solid var(--border); background:var(--surface);
+    color:var(--text); font-size:13px; margin-bottom:8px;
+  }
+  #search::placeholder{ color:var(--text-faint); }
+  #search:focus{ outline:none; border-color:var(--accent); }
+
+  #sortMode{
+    width:100%; padding:8px 10px; border-radius:9px;
+    border:1px solid var(--border); background:var(--surface);
+    color:var(--text-soft); font-size:12px; margin-bottom:10px; cursor:pointer;
+  }
+  #sortMode:focus{ outline:none; border-color:var(--accent); }
+
+  #addCustomerBtn{
+    width:100%; padding:10px 12px; border-radius:9px; border:none;
+    background:var(--accent); color:var(--accent-ink);
+    font-size:13px; font-weight:600; cursor:pointer; margin-bottom:8px;
+  }
+  #addCustomerBtn:hover{ filter:brightness(1.08); }
+
+  #settingsBtn{
+    width:100%; padding:9px 12px; border-radius:9px;
+    border:1px solid var(--border); background:transparent;
+    color:var(--text-soft); font-size:12.5px; cursor:pointer; margin-bottom:8px;
+  }
+  #settingsBtn:hover{ background:var(--surface-hover); color:var(--text); }
+  #printAllBtn{
+    width:100%; padding:9px 12px; border-radius:9px;
+    border:1px solid var(--border); background:transparent;
+    color:var(--text-soft); font-size:12.5px; cursor:pointer; margin-bottom:8px;
+  }
+  #printAllBtn:hover{ background:var(--surface-hover); color:var(--text); }
+  #exportCsvBtn{
+    width:100%; padding:9px 12px; border-radius:9px;
+    border:1px solid var(--border); background:transparent;
+    color:var(--text-soft); font-size:12.5px; cursor:pointer; margin-bottom:16px;
+  }
+  #exportCsvBtn:hover{ background:var(--surface-hover); color:var(--text); }
+
+  #customerList{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+  .cust-row{
+    display:flex; align-items:center; gap:10px;
+    padding:8px; border-radius:9px; cursor:pointer;
+    border-left:2px solid transparent;
+  }
+  .cust-row:hover{ background:var(--surface-hover); }
+  .cust-row.active{ background:var(--surface); border-left:2px solid var(--accent); }
+  .cust-row.overdue-row{ background:var(--red-soft); border-left:2px solid var(--red); }
+  .cust-row.overdue-row:hover{ background:var(--red-soft); filter:brightness(1.08); }
+  .cust-row.overdue-row.active{ background:var(--red-soft); border-left:2px solid var(--red); }
+  .cust-row.overdue-row .cust-name{ color:var(--red); font-weight:600; }
+  .cust-tab{
+    width:28px; height:28px; border-radius:8px;
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:12.5px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .cust-info{ flex:1; min-width:0; }
+  .cust-name{ font-size:13px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cust-balance{ font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--text-faint); display:flex; align-items:center; }
+  .cust-balance.owes{ color:var(--red); }
+  .cust-balance.clear{ color:var(--green); }
+  .cust-balance.credit{ color:var(--accent); }
+  .empty-list{ color:var(--text-faint); font-size:12.5px; padding:14px 4px; font-style:italic; }
+  .due-dot{ width:6px; height:6px; border-radius:50%; flex-shrink:0; margin-left:5px; }
+  .due-dot.overdue{ background:var(--red); }
+  .due-dot.soon{ background:var(--amber); }
+
+  /* ---------- MAIN CONTENT ---------- */
+  #paper{ flex:1; min-width:0; overflow-y:auto; background:var(--bg); padding:36px 44px; }
+
+  .empty-state{ text-align:center; padding:130px 20px; color:var(--text-faint); }
+  .empty-state svg{ opacity:0.5; margin:0 auto 12px; display:block; }
+  .empty-state p{ font-family:'Space Grotesk', sans-serif; font-size:15px; margin:0; color:var(--text-soft); }
+
+  #ledgerHead{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:26px; }
+  .cust-header-name{ font-family:'Space Grotesk', sans-serif; font-size:26px; font-weight:600; margin:0 0 4px; color:var(--text); }
+  .cust-header-phone{ font-size:13px; color:var(--text-faint); margin:0 0 10px; }
+
+  .due-row{ display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:12.5px; }
+  .due-text{ color:var(--text-soft); }
+  .due-row.overdue .due-text{ color:var(--red); font-weight:600; }
+  .due-row.soon .due-text{ color:var(--amber); font-weight:600; }
+  .due-edit-btn{ background:none; border:none; cursor:pointer; color:var(--text-soft); font-size:13px; padding:0; display:flex; align-items:center; }
+  .due-edit-btn:hover{ color:var(--accent); }
+
+  .cust-delete{ font-size:12px; color:var(--text-faint); background:none; border:none; cursor:pointer; padding:0; }
+  .cust-delete:hover{ color:var(--red); }
+
+  .balance-box{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+  .balance-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-faint); }
+  .balance-value{ font-family:'JetBrains Mono', monospace; font-size:30px; font-weight:600; color:var(--red); }
+  .balance-value.clear{ color:var(--text-soft); }
+  .stamp{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:10.5px;
+    letter-spacing:0.5px; text-transform:uppercase;
+    background:var(--green-soft); color:var(--green);
+    padding:4px 10px; border-radius:999px;
+  }
+
+  .action-row{ display:flex; gap:10px; margin-bottom:22px; }
+  .action-btn{
+    font-weight:600; font-size:13px; padding:9px 16px; border-radius:9px;
+    cursor:pointer; border:1px solid transparent; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-debt{ background:var(--red-soft); color:var(--red); }
+  .btn-debt:hover{ background:var(--red); color:var(--bg); }
+  .btn-payment{ background:var(--green-soft); color:var(--green); }
+  .btn-payment:hover{ background:var(--green); color:var(--bg); }
+
+  #txForm{
+    display:none; margin-bottom:22px; background:var(--surface);
+    border:1px solid var(--border); border-radius:12px; padding:16px;
+    gap:12px; flex-wrap:wrap; align-items:flex-end;
+  }
+  #txForm.show{ display:flex; }
+  .field{ display:flex; flex-direction:column; gap:5px; }
+  .field label{ font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.4px; }
+  .field input{
+    font-family:'JetBrains Mono', monospace; font-size:13px; padding:8px 10px;
+    border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text);
+  }
+  .field input#txDesc{ font-family:'Inter',sans-serif; min-width:180px; }
+  .field input:focus{ outline:none; border-color:var(--accent); }
+  #txSubmit{
+    font-weight:600; font-size:13px; padding:9px 16px; border-radius:8px;
+    border:none; background:var(--accent); color:var(--accent-ink); cursor:pointer;
+  }
+  #txCancel{ font-size:13px; padding:9px 10px; border-radius:8px; border:none; background:none; color:var(--text-faint); cursor:pointer; }
+  #txCancel:hover{ color:var(--text); }
+
+  table#ledgerTable{ width:100%; border-collapse:collapse; }
+  table#ledgerTable th{
+    text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px;
+    color:var(--text-faint); padding:0 10px 10px; border-bottom:1px solid var(--border);
+  }
+  table#ledgerTable td{ padding:10px; font-size:13px; vertical-align:top; border-bottom:1px solid var(--border); color:var(--text-soft); }
+  table#ledgerTable tr:last-child td{ border-bottom:none; }
+  table#ledgerTable tr:hover td{ background:var(--surface); }
+  table#ledgerTable tr.tx-row-overdue td{ background:var(--red-soft); }
+  table#ledgerTable tr.tx-row-overdue:hover td{ background:var(--red-soft); filter:brightness(1.1); }
+  table#ledgerTable tr.tx-row-overdue td.tx-debt{ font-weight:700; }
+  table#ledgerTable td.num, table#ledgerTable th.num{ font-family:'JetBrains Mono', monospace; text-align:right; white-space:nowrap; }
+  .tx-debt{ color:var(--red); }
+  .tx-payment{ color:var(--green); }
+  .tx-desc{ color:var(--text-faint); font-size:12.5px; }
+  .tx-edit{ background:none; border:none; cursor:pointer; color:var(--text-soft); opacity:0.85; padding:0 0 0 6px; display:inline-flex; align-items:center; }
+  .tx-edit:hover{ opacity:1; color:var(--accent); }
+  .tx-del{ background:none; border:none; cursor:pointer; color:var(--text-soft); opacity:0.85; padding:0 0 0 6px; display:inline-flex; align-items:center; }
+  .tx-del:hover{ opacity:1; color:var(--red); }
+  .no-tx{ color:var(--text-faint); font-style:italic; font-size:13px; padding:16px 10px; }
+
+  /* ---------- MODALS ---------- */
+  #modalOverlay, #settingsOverlay, #editCustOverlay{
+    display:none; position:fixed; inset:0;
+    background:rgba(5,7,10,0.6); backdrop-filter:blur(3px);
+    align-items:center; justify-content:center; z-index:50;
+  }
+  #modalOverlay.show, #settingsOverlay.show, #editCustOverlay.show{ display:flex; }
+  #confirmOverlay{
+    display:none; position:fixed; inset:0;
+    background:rgba(5,7,10,0.65); backdrop-filter:blur(3px);
+    align-items:center; justify-content:center; z-index:55;
+  }
+  #confirmOverlay.show{ display:flex; }
+  .modal-box{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    padding:24px; width:320px; box-shadow:0 20px 50px rgba(0,0,0,0.5);
+  }
+  .modal-box h3{ font-family:'Space Grotesk', sans-serif; margin:0 0 16px; font-size:17px; color:var(--text); }
+  .modal-box .field{ margin-bottom:12px; width:100%; }
+  .modal-box .field label{ display:block; margin-bottom:5px; }
+  .modal-box input{
+    width:100%; font-size:13px; padding:9px 11px;
+    border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text);
+  }
+  .modal-box input:focus{ outline:none; border-color:var(--accent); }
+  .modal-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .modal-cancel{ background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:13px; padding:9px 6px; }
+  .modal-cancel:hover{ color:var(--text); }
+  .modal-save{ background:var(--accent); color:var(--accent-ink); border:none; padding:9px 16px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; }
+
+  #settingsOverlay{ padding:24px; }
+  .settings-modal-box{
+    width:min(760px, 92vw);
+    max-height:92vh;
+    overflow-y:auto;
+  }
+  .settings-cols{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:0 32px;
+  }
+  .settings-col{ min-width:0; }
+  @media (max-width: 720px){
+    .settings-cols{ grid-template-columns: 1fr; }
+  }
+  .toggle-row{ display:flex; align-items:center; gap:9px; margin-bottom:14px; }
+  .toggle-row input{ width:auto; accent-color:var(--accent); }
+  .toggle-row label{ font-size:12.5px; color:var(--text); }
+  hr.sep{ border:none; border-top:1px solid var(--border); margin:12px 0 16px; }
+  #testMailResult{ font-size:12px; margin-top:8px; }
+
+  .theme-switch{ display:flex; gap:8px; margin-bottom:8px; }
+  .theme-opt{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
+    padding:9px 8px; border-radius:9px; border:1px solid var(--border);
+    background:var(--bg); cursor:pointer; font-size:12.5px; color:var(--text-soft);
+  }
+  .theme-opt input{ display:none; }
+  .theme-opt:has(input:checked){ border-color:var(--accent); background:var(--accent-soft); color:var(--text); font-weight:600; }
+
+  .backup-row{ display:flex; gap:8px; margin-bottom:14px; }
+  .backup-btn{
+    flex:1; padding:9px 10px; border-radius:9px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text-soft); font-size:12.5px; cursor:pointer;
+  }
+  .backup-btn:hover{ background:var(--surface-hover); color:var(--text); }
+  #backupResult{ font-size:12px; margin:2px 0 14px; min-height:16px; }
+
+  /* ---------- AUTH OVERLAY ---------- */
+  #authOverlay{
+    display:none; position:absolute; inset:0; z-index:60;
+    background:var(--bg); align-items:center; justify-content:center;
+  }
+  #authOverlay.show{ display:flex; }
+  #authCard{
+    width:320px; background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:28px 26px; box-shadow:0 20px 50px rgba(0,0,0,0.5);
+  }
+  #authCard .brand-row{ justify-content:center; margin-bottom:18px; }
+  #authTitle{ font-family:'Space Grotesk', sans-serif; font-size:19px; font-weight:600; color:var(--text); text-align:center; margin:0 0 6px; }
+  #authSub{ font-size:12.5px; color:var(--text-faint); text-align:center; margin:0 0 20px; line-height:1.5; }
+  #authForm .field{ margin-bottom:12px; }
+  #authForm label{ font-size:10.5px; text-transform:uppercase; letter-spacing:0.4px; color:var(--text-faint); margin-bottom:5px; display:block; }
+  #authForm input{
+    width:100%; font-size:13.5px; padding:10px 12px;
+    border:1px solid var(--border); border-radius:9px; background:var(--bg); color:var(--text);
+  }
+  #authForm input:focus{ outline:none; border-color:var(--accent); }
+  .pw-wrap{ position:relative; }
+  .pw-wrap input{ padding-right:36px !important; }
+  .pw-toggle{
+    position:absolute; right:6px; top:50%; transform:translateY(-50%);
+    background:none; border:none; cursor:pointer; font-size:14px;
+    color:var(--text-faint); padding:4px; line-height:1;
+  }
+  .pw-toggle:hover{ color:var(--text); }
+  .date-wrap{ position:relative; }
+  .date-wrap input[type="text"]{ padding-right:34px !important; }
+  .date-pick-btn{
+    position:absolute; right:6px; top:50%; transform:translateY(-50%);
+    background:none; border:none; cursor:pointer; font-size:14px;
+    padding:4px; line-height:1;
+  }
+  .native-date-hidden{
+    position:absolute; right:0; top:0; width:30px; height:100%;
+    opacity:0; pointer-events:none; border:0; padding:0; margin:0;
+    background:var(--surface); color:var(--text); z-index:2;
+  }
+  .native-date-hidden.native-date-active{
+    opacity:1; pointer-events:auto;
+  }
+  #authError{ font-size:12px; color:var(--red); min-height:16px; margin-bottom:6px; }
+  #authSubmitBtn{
+    width:100%; padding:11px; border-radius:9px; border:none;
+    background:var(--accent); color:var(--accent-ink); font-weight:600; font-size:13.5px; cursor:pointer; margin-top:4px;
+  }
+  #authSubmitBtn:hover{ filter:brightness(1.08); }
+  #authToggleText{ text-align:center; font-size:12.5px; color:var(--text-faint); margin-top:16px; }
+  #authToggleText a{ color:var(--accent); text-decoration:none; cursor:pointer; }
+  #authToggleText a:hover{ text-decoration:underline; }
+
+  /* ---------- LICENSE GATE ---------- */
+  #licenseOverlay{
+    display:none; position:absolute; inset:0; z-index:70;
+    background:var(--bg); align-items:center; justify-content:center;
+  }
+  #licenseOverlay.show{ display:flex; }
+  #licenseCard{
+    width:340px; background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:28px 26px; box-shadow:0 20px 50px rgba(0,0,0,0.5);
+  }
+  #licenseCard .brand-row{ justify-content:center; margin-bottom:18px; }
+  #licenseTitle{ font-family:'Space Grotesk', sans-serif; font-size:19px; font-weight:600; color:var(--text); text-align:center; margin:0 0 6px; }
+  #licenseSub{ font-size:12.5px; color:var(--text-faint); text-align:center; margin:0 0 20px; line-height:1.5; }
+  #licenseForm .field{ margin-bottom:12px; }
+  #licenseForm label{ font-size:10.5px; text-transform:uppercase; letter-spacing:0.4px; color:var(--text-faint); margin-bottom:5px; display:block; }
+  #licenseForm input{
+    width:100%; font-size:14px; padding:10px 12px; text-align:center; letter-spacing:1px;
+    font-family:'JetBrains Mono', monospace; text-transform:uppercase;
+    border:1px solid var(--border); border-radius:9px; background:var(--bg); color:var(--text);
+  }
+  #licenseForm input:focus{ outline:none; border-color:var(--accent); }
+  #licenseError{ font-size:12px; color:var(--red); min-height:16px; margin:8px 0 2px; text-align:center; }
+  #licenseSuccess{ font-size:12px; color:var(--green); min-height:16px; margin:8px 0 2px; text-align:center; }
+  #licenseSubmitBtn{
+    width:100%; padding:11px; border-radius:9px; border:none;
+    background:var(--accent); color:var(--accent-ink); font-weight:600; font-size:13.5px; cursor:pointer; margin-top:4px;
+  }
+  #licenseSubmitBtn:hover{ filter:brightness(1.08); }
+  .license-badge{
+    display:inline-block; font-size:11px; padding:4px 10px; border-radius:999px;
+    background:var(--accent-soft); color:var(--accent); font-weight:600; margin-bottom:14px;
+  }
+  #licenseContact{
+    margin-top:18px; padding-top:16px; border-top:1px solid var(--border); text-align:center;
+  }
+  #licenseContact p{ font-size:12px; color:var(--text-faint); margin:0 0 10px; }
+  #whatsappBtn{
+    width:100%; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:10px 12px; border-radius:9px; border:1px solid #25D366; background:rgba(37,211,102,0.1);
+    color:#25D366; font-weight:600; font-size:13px; cursor:pointer;
+  }
+  #whatsappBtn:hover{ background:#25D366; color:#fff; }
+
+  @media (max-width: 780px){
+    #app{ flex-direction:column; }
+    #cover{ width:100%; border-right:none; border-bottom:1px solid var(--sidebar-border); }
+  }
+
+  /* ---------- PRINT ---------- */
+  #printArea{ display:none; }
+  .print-title{ font-family:'Space Grotesk', sans-serif; font-size:20px; font-weight:700; margin:0 0 2px; }
+  .print-meta{ font-size:12px; color:#444; margin:0 0 18px; }
+  .print-table{ width:100%; border-collapse:collapse; margin-bottom:16px; }
+  .print-table th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:0.4px; border-bottom:1.5px solid #000; padding:6px 8px; }
+  .print-table td{ font-size:12.5px; padding:6px 8px; border-bottom:1px solid #ccc; vertical-align:top; }
+  .print-table td.num, .print-table th.num{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .print-total-row td{ font-weight:700; border-top:2px solid #000; border-bottom:none; }
+  .print-sub{ font-size:11px; color:#555; }
+  .print-footer{ margin-top:22px; font-size:11px; color:#666; }
+
+  @media print{
+    body *{ visibility:hidden; }
+    #printArea, #printArea *{ visibility:visible; }
+    #printArea{
+      display:block; position:absolute; top:0; left:0; width:100%;
+      background:#fff; color:#000; padding:20px;
+    }
+    .print-table th{ color:#000; }
+    .print-table td{ color:#000; }
+  }
+</style>
+</head>
+<body>
+<div id="titlebar">
+  <div id="titlebar-left">
+    <div class="logo-mark">V</div>
+    <span id="titlebar-title">Veresiye Defteri</span>
+  </div>
+  <div id="titlebar-controls">
+    <button class="tb-btn" id="tbLogout" title="Çıkış Yap" aria-label="Çıkış Yap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><polyline points="15 17 20 12 15 7"/><line x1="20" y1="12" x2="8" y2="12"/></svg>
+    </button>
+    <span class="tb-divider"></span>
+    <button class="tb-btn" id="tbMin" aria-label="Küçült">–</button>
+    <button class="tb-btn" id="tbMax" aria-label="Büyüt/Geri Al">▢</button>
+    <button class="tb-btn tb-close" id="tbClose" aria-label="Kapat">✕</button>
+  </div>
+</div>
+
+<div id="mainArea">
+  <div id="app">
+    <div id="cover">
+      <div class="brand-row">
+        <div class="brand-mark">V</div>
+        <span class="brand-name">Veresiye Defteri</span>
+      </div>
+      <div id="welcomeUser" style="font-size:11.5px;color:var(--text-faint);margin:-13px 0 16px 39px;"></div>
+
+      <div class="stats-row">
+        <div class="stat-chip">
+          <span id="statCustomers">0</span>
+          <label>Müşteri</label>
+        </div>
+        <div class="stat-chip stat-danger">
+          <span id="statOverdue">0</span>
+          <label>Geciken</label>
+        </div>
+      </div>
+
+      <div class="total-card">
+        <div class="total-label">Toplam Alacak</div>
+        <div class="total-value" id="totalReceivable">0,00 ₺</div>
+      </div>
+
+      <div id="reminders" class="hidden">
+        <div class="reminders-label">Hatırlatıcılar</div>
+        <div id="remindersList"></div>
+      </div>
+
+      <input id="search" type="text" placeholder="Müşteri ara...">
+      <select id="sortMode">
+        <option value="name">İsme Göre (A-Z)</option>
+        <option value="balance">Bakiyeye Göre (Çoktan Aza)</option>
+      </select>
+      <button id="addCustomerBtn">+ Yeni Müşteri</button>
+      <button id="settingsBtn">⚙ Ayarlar</button>
+      <button id="printAllBtn">🖨 Bakiye Raporu Yazdır</button>
+      <button id="exportCsvBtn">⬇ CSV Olarak İndir</button>
+      <ul id="customerList"></ul>
+    </div>
+
+    <div id="paper">
+      <div id="emptyState" class="empty-state">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <p>Soldan bir müşteri seçin ya da<br>yeni müşteri ekleyin.</p>
+      </div>
+
+      <div id="ledgerView" style="display:none;">
+        <div id="ledgerHead">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <h2 class="cust-header-name" id="custName" style="margin:0 0 4px;"></h2>
+              <button class="due-edit-btn" id="custEditBtn" aria-label="Müşteri bilgilerini düzenle" title="Müşteri bilgilerini düzenle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+              <button class="due-edit-btn" id="printCustBtn" aria-label="Müşteri detaylarını yazdır" title="Müşteri detaylarını yazdır"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+              <button class="due-edit-btn" id="exportCustCsvBtn" aria-label="CSV olarak indir" title="CSV olarak indir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+            </div>
+            <p class="cust-header-phone" id="custPhone"></p>
+            <div class="due-row" id="dueRow">
+              <span class="due-text" id="dueText">son ödeme tarihi belirlenmedi</span>
+            </div>
+          </div>
+          <div class="balance-box">
+            <div class="balance-label">Bakiye</div>
+            <div class="balance-value" id="balanceValue">0,00 ₺</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="action-btn btn-debt" id="openDebtForm">+ Borç Ekle</button>
+          <button class="action-btn btn-payment" id="openPaymentForm">+ Ödeme Al</button>
+        </div>
+
+        <div id="txForm">
+          <div class="field">
+            <label>Tarih</label>
+            <div class="date-wrap">
+              <input type="text" id="txDate" placeholder="GG.AA.YYYY" inputmode="numeric" maxlength="10">
+              <button type="button" class="date-pick-btn" data-native="txDateNative" aria-label="Takvimden seç">📅</button>
+              <input type="date" id="txDateNative" class="native-date-hidden" tabindex="-1">
+            </div>
+          </div>
+          <div class="field">
+            <label>Tutar (₺)</label>
+            <input type="number" id="txAmount" step="0.01" min="0" placeholder="0,00">
+          </div>
+          <div class="field" id="txQtyField">
+            <label>Adet</label>
+            <input type="number" id="txQty" min="1" step="1" value="1" style="width:64px;">
+          </div>
+          <div class="field">
+            <label>Açıklama</label>
+            <input type="text" id="txDesc" placeholder="örn. ekmek, süt...">
+          </div>
+          <div class="field" id="txDueField">
+            <label>Son Ödeme Tarihi (opsiyonel)</label>
+            <div class="date-wrap">
+              <input type="text" id="txDue" placeholder="GG.AA.YYYY SS:DD" inputmode="numeric">
+              <button type="button" class="date-pick-btn" data-native="txDueNative" aria-label="Takvimden seç">📅</button>
+              <input type="datetime-local" id="txDueNative" class="native-date-hidden" tabindex="-1">
+            </div>
+          </div>
+          <div id="txTotalHint" style="font-size:11.5px;color:var(--text-faint);width:100%;"></div>
+          <button id="txSubmit">Kaydet</button>
+          <button id="txCancel">Vazgeç</button>
+        </div>
+
+        <table id="ledgerTable">
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Açıklama</th>
+              <th class="num">Borç</th>
+              <th class="num">Ödeme</th>
+              <th class="num">Bakiye</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="txBody"></tbody>
+        </table>
+        <div class="no-tx" id="noTx" style="display:none;">Henüz kayıt yok.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="authOverlay">
+    <div id="authCard">
+      <div class="brand-row">
+        <div class="brand-mark">V</div>
+        <span class="brand-name">Veresiye Defteri</span>
+      </div>
+      <h2 id="authTitle">Giriş Yap</h2>
+      <p id="authSub">Devam etmek için kullanıcı adı ve şifreni gir.</p>
+      <form id="authForm">
+        <div class="field">
+          <label>Kullanıcı Adı</label>
+          <input type="text" id="authUsername" autocomplete="username">
+        </div>
+        <div class="field" id="authPasswordField">
+          <label>Şifre</label>
+          <div class="pw-wrap">
+            <input type="password" id="authPassword" autocomplete="current-password">
+            <button type="button" class="pw-toggle" data-target="authPassword" aria-label="Şifreyi göster/gizle">👁</button>
+          </div>
+        </div>
+        <div class="field" id="authConfirmField" style="display:none;">
+          <label>Şifre (Tekrar)</label>
+          <div class="pw-wrap">
+            <input type="password" id="authPasswordConfirm" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-target="authPasswordConfirm" aria-label="Şifreyi göster/gizle">👁</button>
+          </div>
+        </div>
+        <div class="field" id="authRecoveryField" style="display:none;">
+          <label>Kurtarma Kodu (şifreni unutursan kullanılır)</label>
+          <input type="text" id="authRecoveryCode" autocomplete="off">
+        </div>
+        <div class="field" id="authRecoveryConfirmField" style="display:none;">
+          <label>Kurtarma Kodu (Tekrar)</label>
+          <input type="text" id="authRecoveryCodeConfirm" autocomplete="off">
+        </div>
+        <div class="field" id="authResetRecoveryField" style="display:none;">
+          <label>Kurtarma Kodu</label>
+          <input type="text" id="authResetRecoveryInput" autocomplete="off">
+        </div>
+        <div class="field" id="authResetNewPassField" style="display:none;">
+          <label>Yeni Şifre</label>
+          <div class="pw-wrap">
+            <input type="password" id="authResetNewPass" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-target="authResetNewPass" aria-label="Şifreyi göster/gizle">👁</button>
+          </div>
+        </div>
+        <div class="field" id="authResetNewPassConfirmField" style="display:none;">
+          <label>Yeni Şifre (Tekrar)</label>
+          <div class="pw-wrap">
+            <input type="password" id="authResetNewPassConfirm" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-target="authResetNewPassConfirm" aria-label="Şifreyi göster/gizle">👁</button>
+          </div>
+        </div>
+        <div id="authError"></div>
+        <button type="submit" id="authSubmitBtn">Giriş Yap</button>
+      </form>
+      <div id="authToggleText"></div>
+      <div id="authForgotText" style="text-align:center;font-size:12px;margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div id="licenseOverlay">
+    <div id="licenseCard">
+      <div class="brand-row">
+        <div class="brand-mark">V</div>
+        <span class="brand-name">Veresiye Defteri</span>
+      </div>
+      <div style="text-align:center;">
+        <span class="license-badge" id="licenseBadge"></span>
+      </div>
+      <h2 id="licenseTitle">Lisans Anahtarı Gerekli</h2>
+      <p id="licenseSub">1 yıllık kullanım süren sona erdi. Devam etmek için yıllık lisans anahtarını gir.</p>
+      <form id="licenseForm">
+        <div class="field">
+          <label>Lisans Anahtarı</label>
+          <input type="text" id="licenseKeyInput" placeholder="VRSY-XXXXXXXX-XXXXXXXX" autocomplete="off">
+        </div>
+        <div id="licenseError"></div>
+        <div id="licenseSuccess"></div>
+        <button type="submit" id="licenseSubmitBtn">Etkinleştir</button>
+      </form>
+      <div id="licenseContact">
+        <p>Lisans satın almak ya da bilgi almak için bize ulaş:</p>
+        <button type="button" id="whatsappBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.32A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.9 11.88L4 20l4.24-1.11a7.93 7.93 0 0 0 3.8.97h0a7.94 7.94 0 0 0 5.56-13.54zM12.05 18.4h0a6.6 6.6 0 0 1-3.36-.92l-.24-.14-2.5.66.67-2.44-.16-.25a6.6 6.6 0 1 1 12.24-3.51 6.56 6.56 0 0 1-6.65 6.6zm3.6-4.94c-.2-.1-1.17-.58-1.35-.64s-.31-.1-.44.1-.5.64-.62.77-.23.15-.43.05a5.4 5.4 0 0 1-1.6-.98 6 6 0 0 1-1.1-1.37c-.12-.2 0-.3.09-.4s.2-.23.29-.35a1.3 1.3 0 0 0 .2-.33.37.37 0 0 0 0-.35c-.05-.1-.44-1.06-.6-1.45-.16-.38-.32-.33-.44-.33h-.37a.72.72 0 0 0-.52.24 2.2 2.2 0 0 0-.68 1.63 3.8 3.8 0 0 0 .8 2.03 8.7 8.7 0 0 0 3.33 2.95c.47.2.83.32 1.11.41a2.67 2.67 0 0 0 1.23.08 2 2 0 0 0 1.32-.93 1.64 1.64 0 0 0 .11-.93c-.05-.08-.18-.13-.38-.22z"/></svg>
+          <span id="whatsappBtnLabel">WhatsApp: 0555 797 7799</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modalOverlay">
+  <div class="modal-box">
+    <h3>Yeni Müşteri</h3>
+    <div class="field">
+      <label>İsim</label>
+      <input type="text" id="newCustName" placeholder="Ad Soyad">
+    </div>
+    <div class="field">
+      <label>Telefon (opsiyonel)</label>
+      <input type="text" id="newCustPhone" placeholder="05xx xxx xx xx">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" id="modalCancel">Vazgeç</button>
+      <button class="modal-save" id="modalSave">Ekle</button>
+    </div>
+  </div>
+</div>
+
+<div id="settingsOverlay">
+  <div class="modal-box settings-modal-box">
+    <h3>Ayarlar</h3>
+
+    <div class="settings-cols">
+      <div class="settings-col">
+
+        <div class="reminders-label" style="margin-bottom:8px;">Görünüm</div>
+        <div class="theme-switch" id="themeSwitch">
+          <label class="theme-opt">
+            <input type="radio" name="theme" id="themeDark" value="dark">
+            <span>🌙 Koyu</span>
+          </label>
+          <label class="theme-opt">
+            <input type="radio" name="theme" id="themeLight" value="light">
+            <span>☀️ Açık</span>
+          </label>
+        </div>
+
+        <hr class="sep">
+
+        <div class="reminders-label" style="margin-bottom:8px;">Lisans</div>
+        <p id="settingsLicenseStatus" style="font-size:12.5px;color:var(--text-soft);margin:0 0 10px;line-height:1.5;"></p>
+        <div class="field">
+          <label>Lisans Anahtarı Gir / Güncelle</label>
+          <input type="text" id="stLicenseKey" placeholder="VRSY-XXXXXXXX-XXXXXXXX" style="font-family:'JetBrains Mono', monospace; text-transform:uppercase;">
+        </div>
+        <div id="settingsLicenseResult" style="font-size:12px;margin:2px 0 6px;min-height:16px;"></div>
+        <div class="modal-actions" style="justify-content:flex-end;margin-top:0;margin-bottom:16px;">
+          <button class="modal-save" id="settingsLicenseSave">Anahtarı Kaydet</button>
+        </div>
+
+        <hr class="sep">
+
+        <div class="reminders-label" style="margin-bottom:8px;">Hesap</div>
+        <div class="field">
+          <label>Kullanıcı Adı</label>
+          <input type="text" id="acctUsername">
+        </div>
+        <p style="font-size:11px;color:var(--text-faint);margin:0 0 10px;line-height:1.5;">
+          Şifreni değiştirmek istemiyorsan şifre alanlarını boş bırak.
+        </p>
+        <div class="field">
+          <label>Yeni Şifre</label>
+          <div class="pw-wrap">
+            <input type="password" id="acctNewPass" placeholder="••••••••">
+            <button type="button" class="pw-toggle" data-target="acctNewPass" aria-label="Şifreyi göster/gizle">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Yeni Şifre (Tekrar)</label>
+          <div class="pw-wrap">
+            <input type="password" id="acctNewPassConfirm" placeholder="••••••••">
+            <button type="button" class="pw-toggle" data-target="acctNewPassConfirm" aria-label="Şifreyi göster/gizle">👁</button>
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--text-faint);margin:0 0 10px;line-height:1.5;">
+          Kurtarma kodunu değiştirmek istemiyorsan boş bırak. Şifreni unutursan bu kod ile sıfırlarsın.
+        </p>
+        <div class="field">
+          <label>Yeni Kurtarma Kodu</label>
+          <input type="text" id="acctNewRecovery" placeholder="örn. bir kelime ya da kod">
+        </div>
+        <div class="field">
+          <label>Yeni Kurtarma Kodu (Tekrar)</label>
+          <input type="text" id="acctNewRecoveryConfirm" placeholder="örn. bir kelime ya da kod">
+        </div>
+        <div class="field">
+          <label>Mevcut Şifre (onay için)</label>
+          <div class="pw-wrap">
+            <input type="password" id="acctCurrentPass" placeholder="••••••••">
+            <button type="button" class="pw-toggle" data-target="acctCurrentPass" aria-label="Şifreyi göster/gizle">👁</button>
+          </div>
+        </div>
+        <div id="acctResult" style="font-size:12px;margin:2px 0 6px;min-height:16px;"></div>
+        <div class="modal-actions" style="justify-content:flex-end;margin-top:0;">
+          <button class="modal-save" id="acctSave">Hesabı Güncelle</button>
+        </div>
+
+      </div>
+
+      <div class="settings-col">
+
+        <div class="reminders-label" style="margin-bottom:8px;">Bildirimler</div>
+        <div class="toggle-row">
+          <input type="checkbox" id="stDesktopNotif">
+          <label>Masaüstü bildirimleri aç</label>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Kaç gün önceden hatırlat</label>
+          <input type="number" id="stNotifDays" min="0" max="30" value="3">
+        </div>
+        <div class="modal-actions" style="justify-content:flex-end;margin-top:0;margin-bottom:6px;">
+          <button class="modal-cancel" id="testDesktopNotifBtn" style="color:var(--accent);font-weight:600;">🔔 Test Bildirimi Gönder</button>
+        </div>
+        <div id="testDesktopNotifResult" style="font-size:12px;margin:0 0 10px;min-height:16px;"></div>
+
+        <hr class="sep">
+
+        <div class="reminders-label" style="margin-bottom:8px;">E-posta Bildirimleri</div>
+        <div class="toggle-row">
+          <input type="checkbox" id="stEmailNotif">
+          <label>E-posta bildirimleri aç</label>
+        </div>
+        <div id="emailFields">
+          <div class="field">
+            <label>SMTP Sunucu</label>
+            <input type="text" id="stSmtpHost" placeholder="smtp.gmail.com">
+          </div>
+          <div class="field">
+            <label>Port</label>
+            <input type="number" id="stSmtpPort" placeholder="465">
+          </div>
+          <div class="field">
+            <label>Gönderen E-posta</label>
+            <input type="email" id="stSmtpUser" placeholder="hesap@gmail.com">
+          </div>
+          <div class="field">
+            <label>Uygulama Şifresi</label>
+            <div class="pw-wrap">
+              <input type="password" id="stSmtpPass" placeholder="••••••••">
+              <button type="button" class="pw-toggle" data-target="stSmtpPass" aria-label="Şifreyi göster/gizle">👁</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Bildirimlerin gideceği e-posta</label>
+            <input type="email" id="stMailTo" placeholder="senin@eposta.com">
+          </div>
+          <p style="font-size:11px;color:var(--text-faint);margin:4px 0 0;line-height:1.5;">
+            Gmail kullanıyorsan normal şifre yerine bir "uygulama şifresi" (app password) oluşturman gerekir.
+          </p>
+        </div>
+        <div id="testMailResult"></div>
+        <div class="modal-actions" style="justify-content:flex-end;margin-top:0;">
+          <button class="modal-cancel" id="testMailBtn" style="color:var(--accent);font-weight:600;">Test Maili Gönder</button>
+        </div>
+
+        <hr class="sep">
+
+        <div class="reminders-label" style="margin-bottom:8px;">Yedekleme</div>
+        <div class="backup-row">
+          <button class="backup-btn" id="backupNowBtn">⬇ Şimdi Yedek Al</button>
+          <button class="backup-btn" id="restoreBackupBtn">⬆ Yedeği Geri Yükle</button>
+          <input type="file" id="restoreFileInput" accept="application/json" style="display:none;">
+        </div>
+        <button class="backup-btn" id="restoreSafetyBtn" style="width:100%;margin-bottom:14px;">🛟 Son Güvenlik Kopyasına Dön</button>
+        <p style="font-size:11px;color:var(--text-faint);margin:-10px 0 14px;line-height:1.5;">
+          Bir yedek geri yüklemeden önce, o anki verilerin otomatik güvenlik kopyası indirilir. Yanlışlıkla geri yüklersen buradan geri dönebilirsin.
+        </p>
+        <div class="toggle-row">
+          <input type="checkbox" id="stAutoBackup">
+          <label>Otomatik yedekleri e-postaya gönder</label>
+        </div>
+        <div class="field">
+          <label>Kaç günde bir (örn. 7 = haftada bir, 15 = 15 günde bir)</label>
+          <input type="number" id="stBackupIntervalDays" min="1" max="90" value="7">
+        </div>
+        <div class="field">
+          <label>Yedeklerin gideceği e-posta</label>
+          <input type="email" id="stBackupMailTo" placeholder="senin@eposta.com">
+        </div>
+        <p style="font-size:11px;color:var(--text-faint);margin:4px 0 0;line-height:1.5;">
+          Yukarıdaki e-posta bildirimi bölümündeki SMTP bilgilerini kullanır — bu yüzden önce onları doldurup kaydetmen gerekir.
+        </p>
+        <div id="backupResult"></div>
+        <div class="modal-actions" style="justify-content:flex-end;margin-top:0;">
+          <button class="modal-cancel" id="testBackupMailBtn" style="color:var(--accent);font-weight:600;">Yedeği Şimdi E-postala</button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="modal-actions" style="justify-content:flex-end;border-top:1px solid var(--border);padding-top:16px;margin-top:6px;">
+      <button class="modal-cancel" id="settingsCancel">Kapat</button>
+      <button class="modal-save" id="settingsSave">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div id="editCustOverlay">
+  <div class="modal-box">
+    <h3>Müşteri Bilgilerini Düzenle</h3>
+    <div class="field">
+      <label>İsim</label>
+      <input type="text" id="editCustName" placeholder="Ad Soyad">
+    </div>
+    <div class="field">
+      <label>Telefon</label>
+      <input type="text" id="editCustPhone" placeholder="05xx xxx xx xx">
+    </div>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button class="modal-cancel" id="editCustDelete" style="color:var(--red);">Müşteriyi Sil</button>
+      <div>
+        <button class="modal-cancel" id="editCustCancel">Vazgeç</button>
+        <button class="modal-save" id="editCustSave">Kaydet</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="confirmOverlay">
+  <div class="modal-box" style="width:320px;">
+    <h3 id="confirmTitle">Emin misin?</h3>
+    <p id="confirmMessage" style="font-size:13px;color:var(--text-soft);line-height:1.5;margin:0 0 18px;"></p>
+    <div class="modal-actions">
+      <button class="modal-cancel" id="confirmCancelBtn">Vazgeç</button>
+      <button class="modal-save" id="confirmOkBtn">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+let state = { customers: [], transactions: [] };
+let selectedCustomerId = null;
+let pendingTxType = null;
+let editingTxId = null;
+
+const STORAGE_KEY = 'veresiye-data';
+const AVATAR_COLORS = ['#2DD4BF','#60A5FA','#F472B6','#FBBF24','#A78BFA','#34D399','#FB923C'];
+
+function fmt(n){
+  return (Math.round(n*100)/100).toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₺';
+}
+
+function todayStr(){
+  return new Date().toISOString().slice(0,10);
+}
+
+function remainingParts(dueDateTimeStr){
+  const diffMs = new Date(dueDateTimeStr).getTime() - Date.now();
+  const overdue = diffMs < 0;
+  const abs = Math.abs(diffMs);
+  const days = Math.floor(abs / 86400000);
+  const hours = Math.floor((abs % 86400000) / 3600000);
+  return { overdue, days, hours, diffMs };
+}
+
+function remainingLabel(dueDateTimeStr){
+  const { overdue, days, hours } = remainingParts(dueDateTimeStr);
+  const parts = [];
+  if(days > 0) parts.push(`${days} gün`);
+  parts.push(`${hours} saat`);
+  return parts.join(' ') + (overdue ? ' gecikti' : ' kaldı');
+}
+
+function formatDueDateTime(dueDateTimeStr){
+  const d = new Date(dueDateTimeStr);
+  const datePart = d.toLocaleDateString('tr-TR');
+  const timePart = d.toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' });
+  return `${datePart} ${timePart}`;
+}
+
+/* ---------- TARİH YAZMA/AYRIŞTIRMA (GG.AA.YYYY) ---------- */
+function parseTRDate(str){
+  if(!str) return null;
+  const m = str.trim().match(/^(\d{1,2})[.\/\-](\d{1,2})[.\/\-](\d{4})$/);
+  if(!m) return null;
+  const day = parseInt(m[1],10), month = parseInt(m[2],10), year = parseInt(m[3],10);
+  if(month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const iso = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  const d = new Date(iso + 'T00:00:00');
+  if(isNaN(d.getTime()) || d.getDate() !== day || (d.getMonth()+1) !== month) return null;
+  return iso;
+}
+
+function formatTRDate(iso){
+  if(!iso) return '';
+  const [y,m,d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+function parseTRDateTime(str){
+  if(!str) return null;
+  const m = str.trim().match(/^(\d{1,2})[.\/\-](\d{1,2})[.\/\-](\d{4})\s+(\d{1,2}):(\d{2})$/);
+  if(!m) return null;
+  const day = +m[1], month = +m[2], year = +m[3], hh = +m[4], mm = +m[5];
+  if(month < 1 || month > 12 || day < 1 || day > 31 || hh > 23 || mm > 59) return null;
+  const iso = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}T${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return null;
+  return iso;
+}
+
+function formatTRDateTime(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yyyy = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mi = String(d.getMinutes()).padStart(2,'0');
+  return `${dd}.${mm}.${yyyy} ${hh}:${mi}`;
+}
+
+function nearestDueTx(custId){
+  const txs = state.transactions.filter(t => t.customerId === custId && t.type === 'debt' && t.dueDate);
+  if(txs.length === 0) return null;
+  return txs.reduce((a,b) => new Date(a.dueDate) < new Date(b.dueDate) ? a : b);
+}
+
+function avatarColor(name){
+  let hash = 0;
+  for(let i=0;i<name.length;i++){ hash = name.charCodeAt(i) + ((hash<<5)-hash); }
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      state = JSON.parse(raw);
+      if(!state.customers) state.customers = [];
+      if(!state.transactions) state.transactions = [];
+    }
+  }catch(e){
+    state = { customers: [], transactions: [] };
+  }
+  render();
+}
+
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){
+    console.error('Kaydetme hatası', e);
+  }
+}
+
+function customerBalance(custId){
+  return state.transactions
+    .filter(t => t.customerId === custId)
+    .reduce((sum,t) => sum + (t.type === 'debt' ? t.amount : -t.amount), 0);
+}
+
+function renderCustomerList(){
+  const listEl = document.getElementById('customerList');
+  const query = document.getElementById('search').value.trim().toLocaleLowerCase('tr-TR');
+  const sortMode = document.getElementById('sortMode').value;
+  let customers = state.customers.slice();
+  if(sortMode === 'balance'){
+    customers.sort((a,b) => customerBalance(b.id) - customerBalance(a.id) || a.name.localeCompare(b.name, 'tr'));
+  } else {
+    customers.sort((a,b) => a.name.localeCompare(b.name, 'tr'));
+  }
+  if(query){
+    customers = customers.filter(c => c.name.toLocaleLowerCase('tr-TR').includes(query));
+  }
+  listEl.innerHTML = '';
+  if(customers.length === 0){
+    listEl.innerHTML = '<li class="empty-list">Müşteri bulunamadı.</li>';
+  }
+  customers.forEach(c => {
+    const bal = customerBalance(c.id);
+    let dotHtml = '';
+    let isOverdue = false;
+    if(bal > 0){
+      const nearTx = nearestDueTx(c.id);
+      if(nearTx){
+        const { overdue, days } = remainingParts(nearTx.dueDate);
+        if(overdue){ dotHtml = '<span class="due-dot overdue" title="Vadesi geçti"></span>'; isOverdue = true; }
+        else if(days <= 3) dotHtml = '<span class="due-dot soon" title="Vadesi yaklaşıyor"></span>';
+      }
+    }
+    const color = avatarColor(c.name);
+    const balClass = bal > 0 ? 'owes' : (bal < 0 ? 'credit' : 'clear');
+    const balText = bal > 0 ? fmt(bal) : (bal < 0 ? ('+' + fmt(Math.abs(bal))) : 'temiz');
+    const li = document.createElement('li');
+    li.className = 'cust-row' + (c.id === selectedCustomerId ? ' active' : '') + (isOverdue ? ' overdue-row' : '');
+    li.innerHTML = `
+      <div class="cust-tab" style="background:${color}22;color:${color};">${c.name.trim().charAt(0).toLocaleUpperCase('tr-TR')}</div>
+      <div class="cust-info">
+        <div class="cust-name">${escapeHtml(c.name)}</div>
+        <div class="cust-balance ${balClass}">${balText}${dotHtml}</div>
+      </div>
+    `;
+    li.addEventListener('click', () => selectCustomer(c.id));
+    listEl.appendChild(li);
+  });
+
+  const total = state.customers.reduce((sum,c) => {
+    const b = customerBalance(c.id);
+    return sum + (b > 0 ? b : 0);
+  }, 0);
+  document.getElementById('totalReceivable').textContent = fmt(total);
+
+  document.getElementById('statCustomers').textContent = state.customers.length;
+  const overdueCount = state.customers.filter(c => {
+    if(customerBalance(c.id) <= 0) return false;
+    const nt = nearestDueTx(c.id);
+    return nt && remainingParts(nt.dueDate).overdue;
+  }).length;
+  document.getElementById('statOverdue').textContent = overdueCount;
+}
+
+function renderReminders(){
+  const panel = document.getElementById('reminders');
+  const list = document.getElementById('remindersList');
+  const upcoming = state.customers
+    .filter(c => customerBalance(c.id) > 0)
+    .map(c => ({ c, tx: nearestDueTx(c.id) }))
+    .filter(x => x.tx)
+    .map(x => ({ ...x, r: remainingParts(x.tx.dueDate) }))
+    .filter(x => x.r.overdue || x.r.days <= 3)
+    .sort((a,b) => new Date(a.tx.dueDate) - new Date(b.tx.dueDate));
+
+  if(upcoming.length === 0){
+    panel.classList.add('hidden');
+    list.innerHTML = '';
+    return;
+  }
+  panel.classList.remove('hidden');
+  list.innerHTML = '';
+  upcoming.forEach(({c, tx, r}) => {
+    const item = document.createElement('div');
+    item.className = 'reminder-item' + (r.overdue ? ' overdue' : '');
+    item.innerHTML = `
+      <span class="reminder-name">${escapeHtml(c.name)}</span>
+      <span class="reminder-date ${r.overdue ? 'overdue' : ''}">${remainingLabel(tx.dueDate)}</span>
+    `;
+    item.addEventListener('click', () => selectCustomer(c.id));
+    list.appendChild(item);
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ---------- ÖZEL ONAY / UYARI PENCERELERİ ---------- */
+function customConfirm(message, opts){
+  opts = opts || {};
+  return new Promise((resolve) => {
+    document.getElementById('confirmTitle').textContent = opts.title || 'Emin misin?';
+    document.getElementById('confirmMessage').textContent = message;
+    const okBtn = document.getElementById('confirmOkBtn');
+    const cancelBtn = document.getElementById('confirmCancelBtn');
+    okBtn.textContent = opts.okText || 'Tamam';
+    okBtn.style.background = opts.danger ? 'var(--red)' : 'var(--accent)';
+    okBtn.style.color = opts.danger ? '#fff' : 'var(--accent-ink)';
+    cancelBtn.style.display = opts.alertOnly ? 'none' : 'inline-block';
+    document.getElementById('confirmOverlay').classList.add('show');
+
+    function cleanup(result){
+      document.getElementById('confirmOverlay').classList.remove('show');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      resolve(result);
+    }
+    function onOk(){ cleanup(true); }
+    function onCancel(){ cleanup(false); }
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+  });
+}
+
+function customAlert(message, opts){
+  opts = Object.assign({}, opts, { alertOnly:true });
+  if(!opts.okText) opts.okText = 'Tamam';
+  return customConfirm(message, opts);
+}
+
+function selectCustomer(id){
+  selectedCustomerId = id;
+  document.getElementById('txForm').classList.remove('show');
+  render();
+}
+
+function renderLedger(){
+  const emptyState = document.getElementById('emptyState');
+  const ledgerView = document.getElementById('ledgerView');
+  if(!selectedCustomerId){
+    emptyState.style.display = 'block';
+    ledgerView.style.display = 'none';
+    return;
+  }
+  const cust = state.customers.find(c => c.id === selectedCustomerId);
+  if(!cust){
+    selectedCustomerId = null;
+    emptyState.style.display = 'block';
+    ledgerView.style.display = 'none';
+    return;
+  }
+  emptyState.style.display = 'none';
+  ledgerView.style.display = 'block';
+
+  document.getElementById('custName').textContent = cust.name;
+  document.getElementById('custPhone').textContent = cust.phone || '';
+
+  const dueRow = document.getElementById('dueRow');
+  const dueText = document.getElementById('dueText');
+  const bal0 = customerBalance(cust.id);
+  dueRow.className = 'due-row';
+  const nearTx = nearestDueTx(cust.id);
+  if(nearTx){
+    const r = remainingParts(nearTx.dueDate);
+    dueText.textContent = `en yakın vade: ${formatDueDateTime(nearTx.dueDate)} — ${remainingLabel(nearTx.dueDate)}`;
+    if(bal0 > 0 && r.overdue){ dueRow.classList.add('overdue'); }
+    else if(bal0 > 0 && r.days <= 3){ dueRow.classList.add('soon'); }
+  } else {
+    dueText.textContent = 'vade tarihi girilmiş bir borç yok';
+  }
+
+  const bal = customerBalance(cust.id);
+  const balEl = document.getElementById('balanceValue');
+  balEl.textContent = fmt(Math.abs(bal));
+  balEl.className = 'balance-value' + (bal <= 0 ? ' clear' : '');
+  const oldStamp = document.getElementById('clearStamp');
+  if(oldStamp) oldStamp.remove();
+  if(bal <= 0){
+    const box = document.querySelector('.balance-box');
+    const stamp = document.createElement('div');
+    stamp.className = 'stamp';
+    stamp.id = 'clearStamp';
+    stamp.textContent = 'Temiz';
+    box.appendChild(stamp);
+  }
+
+  const txs = state.transactions
+    .filter(t => t.customerId === cust.id)
+    .sort((a,b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+
+  const tbody = document.getElementById('txBody');
+  const noTx = document.getElementById('noTx');
+  tbody.innerHTML = '';
+  if(txs.length === 0){
+    noTx.style.display = 'block';
+  } else {
+    noTx.style.display = 'none';
+    let running = 0;
+    txs.forEach(t => {
+      running += (t.type === 'debt' ? t.amount : -t.amount);
+      const tr = document.createElement('tr');
+      const dateStr = new Date(t.date + 'T00:00:00').toLocaleDateString('tr-TR');
+      const isOverdueRow = (bal > 0 && t.type === 'debt' && t.dueDate && remainingParts(t.dueDate).overdue);
+      const qtyLine = (t.quantity > 1)
+        ? `<div style="font-size:11px;color:var(--text-faint);margin-top:2px;">${t.quantity} adet × ${fmt(t.amount / t.quantity)}</div>`
+        : '';
+      const dueLine = (t.type === 'debt' && t.dueDate)
+        ? `<div style="font-size:11px;color:${remainingParts(t.dueDate).overdue ? 'var(--red)' : 'var(--text-faint)'};margin-top:2px;font-weight:${isOverdueRow ? '600' : '400'};">${isOverdueRow ? '⚠ ' : ''}vade: ${formatDueDateTime(t.dueDate)} · ${remainingLabel(t.dueDate)}</div>`
+        : '';
+      if(isOverdueRow) tr.className = 'tx-row-overdue';
+      tr.innerHTML = `
+        <td>${dateStr}</td>
+        <td class="tx-desc">${escapeHtml(t.description || '')}${qtyLine}${dueLine}</td>
+        <td class="num tx-debt">${t.type === 'debt' ? fmt(t.amount) : ''}</td>
+        <td class="num tx-payment">${t.type === 'payment' ? fmt(t.amount) : ''}</td>
+        <td class="num">${fmt(running)}</td>
+        <td style="white-space:nowrap;">
+          <button class="tx-edit" data-id="${t.id}" aria-label="Kaydı düzenle"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="tx-del" data-id="${t.id}" aria-label="Kaydı sil"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('.tx-edit').forEach(btn => {
+      btn.addEventListener('click', () => openEditTxForm(btn.dataset.id));
+    });
+    tbody.querySelectorAll('.tx-del').forEach(btn => {
+      btn.addEventListener('click', () => deleteTransaction(btn.dataset.id));
+    });
+  }
+}
+
+function deleteTransaction(id){
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  saveData();
+  render();
+}
+
+function render(){
+  renderCustomerList();
+  renderLedger();
+  renderReminders();
+}
+
+document.getElementById('search').addEventListener('input', renderCustomerList);
+document.getElementById('sortMode').addEventListener('change', renderCustomerList);
+
+document.getElementById('addCustomerBtn').addEventListener('click', () => {
+  document.getElementById('newCustName').value = '';
+  document.getElementById('newCustPhone').value = '';
+  document.getElementById('modalOverlay').classList.add('show');
+  document.getElementById('newCustName').focus();
+});
+document.getElementById('modalCancel').addEventListener('click', () => {
+  document.getElementById('modalOverlay').classList.remove('show');
+});
+document.getElementById('modalSave').addEventListener('click', () => {
+  const name = document.getElementById('newCustName').value.trim();
+  if(!name) return;
+  const phone = document.getElementById('newCustPhone').value.trim();
+  const id = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  state.customers.push({ id, name, phone, createdAt: Date.now() });
+  document.getElementById('modalOverlay').classList.remove('show');
+  selectedCustomerId = id;
+  saveData();
+  render();
+});
+
+document.getElementById('openDebtForm').addEventListener('click', () => openTxForm('debt'));
+document.getElementById('openPaymentForm').addEventListener('click', () => openTxForm('payment'));
+document.getElementById('txCancel').addEventListener('click', () => {
+  document.getElementById('txForm').classList.remove('show');
+  editingTxId = null;
+  document.getElementById('txSubmit').textContent = 'Kaydet';
+});
+
+document.querySelectorAll('.date-pick-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const native = document.getElementById(btn.dataset.native);
+    if(!native) return;
+    native.classList.add('native-date-active');
+    native.focus();
+    try{
+      if(native.showPicker) native.showPicker();
+    }catch(e){
+      // showPicker desteklenmiyor/başarısız oldu — input artık görünür ve
+      // tıklanabilir durumda, kullanıcı doğrudan üzerine tıklayarak
+      // tarayıcının kendi takvimini açabilir.
+    }
+  });
+});
+function hideNativeDate(e){
+  e.target.classList.remove('native-date-active');
+}
+document.getElementById('txDateNative').addEventListener('change', (e) => {
+  if(e.target.value) document.getElementById('txDate').value = formatTRDate(e.target.value);
+  hideNativeDate(e);
+});
+document.getElementById('txDateNative').addEventListener('blur', hideNativeDate);
+document.getElementById('txDueNative').addEventListener('change', (e) => {
+  if(e.target.value) document.getElementById('txDue').value = formatTRDateTime(e.target.value);
+  hideNativeDate(e);
+});
+document.getElementById('txDueNative').addEventListener('blur', hideNativeDate);
+
+function updateTxTotalHint(){
+  const hint = document.getElementById('txTotalHint');
+  if(pendingTxType !== 'debt'){ hint.textContent = ''; return; }
+  const amount = parseFloat(document.getElementById('txAmount').value);
+  const qty = parseInt(document.getElementById('txQty').value, 10) || 1;
+  if(amount > 0 && qty > 1){
+    hint.textContent = `Toplam: ${fmt(amount * qty)} (${qty} adet × ${fmt(amount)})`;
+  } else {
+    hint.textContent = '';
+  }
+}
+document.getElementById('txAmount').addEventListener('input', updateTxTotalHint);
+document.getElementById('txQty').addEventListener('input', updateTxTotalHint);
+
+function openTxForm(type){
+  editingTxId = null;
+  pendingTxType = type;
+  document.getElementById('txDate').value = formatTRDate(todayStr());
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txQty').value = '1';
+  document.getElementById('txDesc').value = '';
+  document.getElementById('txDue').value = '';
+  document.getElementById('txDueField').style.display = (type === 'debt') ? 'flex' : 'none';
+  document.getElementById('txQtyField').style.display = (type === 'debt') ? 'flex' : 'none';
+  document.getElementById('txSubmit').textContent = 'Kaydet';
+  document.getElementById('txForm').classList.add('show');
+  updateTxTotalHint();
+  document.getElementById('txAmount').focus();
+}
+
+function openEditTxForm(txId){
+  const t = state.transactions.find(x => x.id === txId);
+  if(!t) return;
+  editingTxId = txId;
+  pendingTxType = t.type;
+  document.getElementById('txDate').value = formatTRDate(t.date);
+  document.getElementById('txAmount').value = t.quantity > 1 ? (t.amount / t.quantity) : t.amount;
+  document.getElementById('txQty').value = t.quantity || 1;
+  document.getElementById('txDesc').value = t.description || '';
+  document.getElementById('txDue').value = t.dueDate ? formatTRDateTime(t.dueDate) : '';
+  document.getElementById('txDueField').style.display = (t.type === 'debt') ? 'flex' : 'none';
+  document.getElementById('txQtyField').style.display = (t.type === 'debt') ? 'flex' : 'none';
+  document.getElementById('txSubmit').textContent = 'Güncelle';
+  document.getElementById('txForm').classList.add('show');
+  updateTxTotalHint();
+  document.getElementById('txAmount').focus();
+}
+
+document.getElementById('txSubmit').addEventListener('click', async () => {
+  const unitAmount = parseFloat(document.getElementById('txAmount').value);
+  if(!unitAmount || unitAmount <= 0){ return; }
+
+  const dateInput = document.getElementById('txDate').value.trim();
+  const date = parseTRDate(dateInput);
+  if(!date){
+    await customAlert('Tarih GG.AA.YYYY formatında olmalı (örn. 15.08.2026).', { title:'Geçersiz Tarih' });
+    return;
+  }
+
+  const qty = (pendingTxType === 'debt') ? (parseInt(document.getElementById('txQty').value, 10) || 1) : 1;
+  const amount = unitAmount * qty;
+  const description = document.getElementById('txDesc').value.trim();
+
+  let dueDate = null;
+  if(pendingTxType === 'debt'){
+    const dueInput = document.getElementById('txDue').value.trim();
+    if(dueInput){
+      dueDate = parseTRDateTime(dueInput);
+      if(!dueDate){
+        await customAlert('Son ödeme tarihi GG.AA.YYYY SS:DD formatında olmalı (örn. 15.08.2026 14:30).', { title:'Geçersiz Tarih' });
+        return;
+      }
+    }
+  }
+
+  if(editingTxId){
+    const t = state.transactions.find(x => x.id === editingTxId);
+    if(t){
+      t.amount = amount;
+      t.quantity = (pendingTxType === 'debt') ? qty : undefined;
+      t.date = date;
+      t.description = description;
+      t.dueDate = dueDate;
+    }
+    editingTxId = null;
+  } else {
+    const id = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+    state.transactions.push({
+      id, customerId: selectedCustomerId, type: pendingTxType,
+      amount, quantity: (pendingTxType === 'debt') ? qty : undefined,
+      description, date, dueDate, createdAt: Date.now()
+    });
+  }
+  document.getElementById('txForm').classList.remove('show');
+  document.getElementById('txSubmit').textContent = 'Kaydet';
+  saveData();
+  render();
+});
+
+/* ---------- ÖZEL BAŞLIK ÇUBUĞU ---------- */
+if(typeof window.electronAPI !== 'undefined' && window.electronAPI.windowControls){
+  const wc = window.electronAPI.windowControls;
+  document.getElementById('tbMin').addEventListener('click', () => wc.minimize());
+  document.getElementById('tbMax').addEventListener('click', () => wc.maximizeToggle());
+  document.getElementById('tbClose').addEventListener('click', () => wc.close());
+} else {
+  document.getElementById('tbMin').style.display = 'none';
+  document.getElementById('tbMax').style.display = 'none';
+  document.getElementById('tbClose').style.display = 'none';
+}
+
+/* ---------- BİLDİRİM AYARLARI ---------- */
+const SETTINGS_KEY = 'veresiye-settings';
+let settings = {
+  theme: 'dark',
+  desktopNotif: false,
+  notifDays: 3,
+  emailNotif: false,
+  smtpHost: '', smtpPort: 465, smtpUser: '', smtpPass: '', mailTo: '',
+  lastEmailSentDate: null,
+  autoBackup: false,
+  backupIntervalDays: 7,
+  backupMailTo: '',
+  lastBackupSentAt: null
+};
+
+function applyTheme(theme){
+  if(theme === 'light'){
+    document.documentElement.setAttribute('data-theme', 'light');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+}
+
+function loadSettings(){
+  try{
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if(raw) settings = Object.assign(settings, JSON.parse(raw));
+  }catch(e){}
+}
+
+function saveSettings(){
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+function fillSettingsForm(){
+  document.getElementById('settingsLicenseStatus').textContent = licenseStatusLabel();
+  document.getElementById('stLicenseKey').value = '';
+  document.getElementById('settingsLicenseResult').textContent = '';
+  document.getElementById('acctUsername').value = auth ? auth.username : '';
+  document.getElementById('acctNewPass').value = '';
+  document.getElementById('acctNewPassConfirm').value = '';
+  document.getElementById('acctNewRecovery').value = '';
+  document.getElementById('acctNewRecoveryConfirm').value = '';
+  document.getElementById('acctCurrentPass').value = '';
+  document.getElementById('acctResult').textContent = '';
+  document.getElementById(settings.theme === 'light' ? 'themeLight' : 'themeDark').checked = true;
+  document.getElementById('stDesktopNotif').checked = !!settings.desktopNotif;
+  document.getElementById('stNotifDays').value = settings.notifDays;
+  document.getElementById('stEmailNotif').checked = !!settings.emailNotif;
+  document.getElementById('stSmtpHost').value = settings.smtpHost || '';
+  document.getElementById('stSmtpPort').value = settings.smtpPort || 465;
+  document.getElementById('stSmtpUser').value = settings.smtpUser || '';
+  document.getElementById('stSmtpPass').value = settings.smtpPass || '';
+  document.getElementById('stMailTo').value = settings.mailTo || '';
+  document.getElementById('testMailResult').textContent = '';
+  document.getElementById('stAutoBackup').checked = !!settings.autoBackup;
+  document.getElementById('stBackupIntervalDays').value = settings.backupIntervalDays || 7;
+  document.getElementById('stBackupMailTo').value = settings.backupMailTo || '';
+  document.getElementById('backupResult').textContent = '';
+}
+
+document.querySelectorAll('input[name="theme"]').forEach(r => {
+  r.addEventListener('change', () => applyTheme(r.value));
+});
+
+document.getElementById('settingsBtn').addEventListener('click', () => {
+  fillSettingsForm();
+  document.getElementById('settingsOverlay').classList.add('show');
+});
+document.getElementById('settingsCancel').addEventListener('click', () => {
+  applyTheme(settings.theme);
+  document.getElementById('settingsOverlay').classList.remove('show');
+});
+document.getElementById('settingsSave').addEventListener('click', () => {
+  const themeChecked = document.querySelector('input[name="theme"]:checked');
+  settings.theme = themeChecked ? themeChecked.value : 'dark';
+  settings.desktopNotif = document.getElementById('stDesktopNotif').checked;
+  settings.notifDays = parseInt(document.getElementById('stNotifDays').value) || 0;
+  settings.emailNotif = document.getElementById('stEmailNotif').checked;
+  settings.smtpHost = document.getElementById('stSmtpHost').value.trim();
+  settings.smtpPort = document.getElementById('stSmtpPort').value.trim();
+  settings.smtpUser = document.getElementById('stSmtpUser').value.trim();
+  settings.smtpPass = document.getElementById('stSmtpPass').value;
+  settings.mailTo = document.getElementById('stMailTo').value.trim();
+  settings.autoBackup = document.getElementById('stAutoBackup').checked;
+  settings.backupIntervalDays = parseInt(document.getElementById('stBackupIntervalDays').value) || 7;
+  settings.backupMailTo = document.getElementById('stBackupMailTo').value.trim();
+  saveSettings();
+  applyTheme(settings.theme);
+  if(settings.desktopNotif) requestDesktopPermission();
+  document.getElementById('settingsOverlay').classList.remove('show');
+  checkReminders(true);
+});
+
+function requestDesktopPermission(){
+  if(typeof Notification === 'undefined') return;
+  if(Notification.permission !== 'granted' && Notification.permission !== 'denied'){
+    Notification.requestPermission();
+  }
+}
+
+document.getElementById('testDesktopNotifBtn').addEventListener('click', async () => {
+  const resultEl = document.getElementById('testDesktopNotifResult');
+  if(typeof Notification === 'undefined'){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = 'Bu ortamda bildirim desteği yok.';
+    return;
+  }
+  if(Notification.permission === 'denied'){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = 'Bildirim izni reddedilmiş. Windows Ayarları → Bildirimler → Veresiye Defteri\'ni kontrol et.';
+    return;
+  }
+  if(Notification.permission !== 'granted'){
+    await Notification.requestPermission();
+  }
+  if(Notification.permission === 'granted'){
+    const n = new Notification('Veresiye Defteri', { body: 'Test bildirimi — bunu görüyorsan bildirimler çalışıyor.' });
+    n.onerror = () => {
+      resultEl.style.color = 'var(--red)';
+      resultEl.textContent = 'Bildirim gönderilirken bir hata oluştu.';
+    };
+    resultEl.style.color = 'var(--green)';
+    resultEl.textContent = 'Test bildirimi gönderildi — sağ altta/Windows bildirim merkezinde görünmeli.';
+  } else {
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = 'Bildirim izni alınamadı.';
+  }
+});
+
+function buildReminderList(){
+  return state.customers
+    .filter(c => customerBalance(c.id) > 0)
+    .map(c => ({ c, tx: nearestDueTx(c.id), bal: customerBalance(c.id) }))
+    .filter(x => x.tx)
+    .map(x => ({ ...x, r: remainingParts(x.tx.dueDate) }))
+    .filter(x => x.r.overdue || x.r.days <= settings.notifDays)
+    .sort((a,b) => new Date(a.tx.dueDate) - new Date(b.tx.dueDate));
+}
+
+async function sendReminderEmail(list){
+  if(typeof window.electronAPI === 'undefined' || !window.electronAPI.sendEmail){
+    return { ok:false, error:'E-posta gönderimi yalnızca masaüstü uygulamasında çalışır.' };
+  }
+  const lines = list.map(({c,tx,bal}) => `${c.name} — ${fmt(bal)} — ${remainingLabel(tx.dueDate)}`).join('\n');
+  const html = '<p>Ödeme vadesi yaklaşan / geçen müşteriler:</p><ul>' +
+    list.map(({c,tx,bal}) => `<li>${escapeHtml(c.name)} — ${fmt(bal)} — ${remainingLabel(tx.dueDate)}</li>`).join('') + '</ul>';
+  return await window.electronAPI.sendEmail({
+    smtp: { host: settings.smtpHost, port: settings.smtpPort, user: settings.smtpUser, pass: settings.smtpPass },
+    mail: {
+      to: settings.mailTo || settings.smtpUser,
+      subject: `Veresiye Defteri — ${list.length} müşteri hatırlatması`,
+      text: lines,
+      html
+    }
+  });
+}
+
+document.getElementById('testMailBtn').addEventListener('click', async () => {
+  const resultEl = document.getElementById('testMailResult');
+  resultEl.style.color = 'var(--text-faint)';
+  resultEl.textContent = 'Gönderiliyor...';
+  const smtp = {
+    host: document.getElementById('stSmtpHost').value.trim(),
+    port: document.getElementById('stSmtpPort').value.trim(),
+    user: document.getElementById('stSmtpUser').value.trim(),
+    pass: document.getElementById('stSmtpPass').value
+  };
+  const to = document.getElementById('stMailTo').value.trim() || smtp.user;
+  if(typeof window.electronAPI === 'undefined' || !window.electronAPI.sendEmail){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = 'E-posta gönderimi yalnızca masaüstü uygulamasında çalışır.';
+    return;
+  }
+  const res = await window.electronAPI.sendEmail({
+    smtp,
+    mail: { to, subject: 'Veresiye Defteri — Test Maili', text: 'Bu bir test mesajıdır. Ayarların doğru çalıştığını doğrular.', html: '<p>Bu bir test mesajıdır. Ayarların doğru çalıştığını doğrular.</p>' }
+  });
+  if(res && res.ok){
+    resultEl.style.color = 'var(--green)';
+    resultEl.textContent = 'Test maili gönderildi. Gelen kutunu kontrol et.';
+  } else {
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = 'Gönderilemedi: ' + (res && res.error ? res.error : 'bilinmeyen hata');
+  }
+});
+
+async function checkReminders(force){
+  const list = buildReminderList();
+  const today = todayStr();
+
+  if(settings.desktopNotif && typeof Notification !== 'undefined' && Notification.permission === 'granted'){
+    list.forEach(({c, tx, bal}) => {
+      if(c.lastNotified === today) return;
+      new Notification('Veresiye Hatırlatıcı', { body: `${c.name} — ${fmt(bal)} — ${remainingLabel(tx.dueDate)}` });
+      c.lastNotified = today;
+    });
+    saveData();
+  }
+
+  if(settings.emailNotif && list.length > 0 && (force || settings.lastEmailSentDate !== today)){
+    const res = await sendReminderEmail(list);
+    if(res && res.ok){
+      settings.lastEmailSentDate = today;
+      saveSettings();
+    }
+  }
+}
+
+/* ---------- LİSANSLAMA ---------- */
+// NOT: Bu anahtar, lisans anahtarlarını üreten script ile (lisans-uret.js) birebir aynı olmalı.
+const LICENSE_SECRET = 'VERESIYE-DEFTERI-2026-GIZLI-ANAHTAR-DEGISTIR';
+const LICENSE_STORAGE_KEY = 'veresiye-license';
+const TRIAL_START_KEY = 'veresiye-trial-start';
+const CLOCK_WATERMARK_KEY = 'veresiye-clock-watermark';
+const TRIAL_DAYS = 365;
+
+// Bilgisayarın saati geri alınarak deneme/lisans süresinin sıfırlanmasını
+// engeller: uygulama şimdiye kadar gördüğü EN İLERİ tarihi hatırlar ve
+// hesaplamalarda hep bunu kullanır — saat geri sarılsa bile bu "su işareti"
+// asla geri gitmez.
+function trustedNow(){
+  let watermark = 0;
+  try{
+    watermark = parseInt(localStorage.getItem(CLOCK_WATERMARK_KEY) || '0', 10) || 0;
+  }catch(e){}
+  const now = Date.now();
+  const effective = Math.max(now, watermark);
+  try{ localStorage.setItem(CLOCK_WATERMARK_KEY, String(effective)); }catch(e){}
+  return effective;
+}
+
+async function sha256Hex(str){
+  try{
+    if(window.crypto && window.crypto.subtle){
+      const enc = new TextEncoder().encode(str);
+      const buf = await window.crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){}
+  let hash = 0;
+  for(let i=0;i<str.length;i++){ hash = (hash<<5) - hash + str.charCodeAt(i); hash |= 0; }
+  return 'fb' + Math.abs(hash).toString(16).padStart(8,'0');
+}
+
+async function validateLicenseKey(rawKey){
+  if(!rawKey) return { valid:false, error:'Anahtar boş olamaz.' };
+  const key = rawKey.trim().toUpperCase();
+  const parts = key.split('-');
+  if(parts.length !== 3 || parts[0] !== 'VRSY'){
+    return { valid:false, error:'Geçersiz anahtar biçimi.' };
+  }
+  const tsPart = parts[1];
+  const checksumPart = parts[2];
+  const expiryMs = parseInt(tsPart, 36);
+  if(!expiryMs || isNaN(expiryMs)){
+    return { valid:false, error:'Anahtar biçimi hatalı.' };
+  }
+  const hash = await sha256Hex(`${tsPart}:${LICENSE_SECRET}`);
+  const expectedChecksum = hash.slice(0, 8).toUpperCase();
+  if(checksumPart !== expectedChecksum){
+    return { valid:false, error:'Anahtar doğrulanamadı (hatalı ya da sahte).' };
+  }
+  if(trustedNow() > expiryMs){
+    return { valid:false, error:'Bu lisans anahtarının süresi dolmuş.', expired:true, expiryMs };
+  }
+  return { valid:true, expiryMs };
+}
+
+function formatLicenseDate(ms){
+  return new Date(ms).toLocaleDateString('tr-TR');
+}
+
+let licenseState = { mode:'trial', daysLeft:TRIAL_DAYS, expiryMs:null };
+
+async function evaluateLicense(){
+  const now = trustedNow();
+  const storedKey = localStorage.getItem(LICENSE_STORAGE_KEY);
+  if(storedKey){
+    const res = await validateLicenseKey(storedKey);
+    if(res.valid){
+      licenseState = { mode:'licensed', daysLeft:null, expiryMs:res.expiryMs };
+      return licenseState;
+    }
+    if(res.expired){
+      licenseState = { mode:'license_expired', daysLeft:0, expiryMs:res.expiryMs };
+      return licenseState;
+    }
+    // kayıtlı anahtar bozuksa yok say, deneme süresine bak
+  }
+  let trialStart = localStorage.getItem(TRIAL_START_KEY);
+  if(!trialStart){
+    trialStart = now;
+    localStorage.setItem(TRIAL_START_KEY, String(trialStart));
+  } else {
+    trialStart = parseInt(trialStart);
+  }
+  const elapsedDays = Math.floor((now - trialStart) / 86400000);
+  const daysLeft = TRIAL_DAYS - elapsedDays;
+  if(daysLeft > 0){
+    licenseState = { mode:'trial', daysLeft, expiryMs:null };
+  } else {
+    licenseState = { mode:'trial_expired', daysLeft:0, expiryMs:null };
+  }
+  return licenseState;
+}
+
+function licenseStatusLabel(){
+  if(licenseState.mode === 'licensed'){
+    return `Lisanslı — ${formatLicenseDate(licenseState.expiryMs)} tarihine kadar geçerli.`;
+  }
+  return '';
+}
+
+async function enforceLicenseGate(){
+  await evaluateLicense();
+  if(licenseState.mode === 'licensed' || licenseState.mode === 'trial'){
+    document.getElementById('licenseOverlay').classList.remove('show');
+    return true;
+  }
+  document.getElementById('licenseBadge').textContent = licenseState.mode === 'license_expired' ? 'LİSANS SÜRESİ DOLDU' : 'DENEME SÜRESİ DOLDU';
+  document.getElementById('licenseSub').textContent = licenseState.mode === 'license_expired'
+    ? 'Lisans anahtarının süresi doldu. Devam etmek için yeni bir yıllık anahtar gir.'
+    : '1 yıllık kullanım süren sona erdi. Devam etmek için yıllık lisans anahtarını gir.';
+  document.getElementById('licenseKeyInput').value = '';
+  document.getElementById('licenseError').textContent = '';
+  document.getElementById('licenseSuccess').textContent = '';
+  document.getElementById('licenseOverlay').classList.add('show');
+  return false;
+}
+
+document.getElementById('licenseForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('licenseError');
+  const successEl = document.getElementById('licenseSuccess');
+  errorEl.textContent = '';
+  successEl.textContent = '';
+  const key = document.getElementById('licenseKeyInput').value.trim();
+  const res = await validateLicenseKey(key);
+  if(!res.valid){
+    errorEl.textContent = res.error || 'Anahtar geçersiz.';
+    return;
+  }
+  localStorage.setItem(LICENSE_STORAGE_KEY, key.toUpperCase());
+  successEl.textContent = `Etkinleştirildi — ${formatLicenseDate(res.expiryMs)} tarihine kadar geçerli.`;
+  licenseState = { mode:'licensed', daysLeft:null, expiryMs:res.expiryMs };
+  setTimeout(() => {
+    document.getElementById('licenseOverlay').classList.remove('show');
+    initAuth();
+  }, 900);
+});
+
+document.getElementById('whatsappBtn').addEventListener('click', async () => {
+  const phone = '905557977799';
+  const message = encodeURIComponent('Merhaba, Veresiye Defteri için lisans almak istiyorum.');
+  const url = `https://wa.me/${phone}?text=${message}`;
+  if(typeof window.electronAPI !== 'undefined' && window.electronAPI.openExternal){
+    await window.electronAPI.openExternal(url);
+  } else {
+    window.open(url, '_blank');
+  }
+});
+
+document.getElementById('settingsLicenseSave').addEventListener('click', async () => {
+  const resultEl = document.getElementById('settingsLicenseResult');
+  const key = document.getElementById('stLicenseKey').value.trim();
+  if(!key){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = 'Bir anahtar girmelisin.';
+    return;
+  }
+  const res = await validateLicenseKey(key);
+  if(!res.valid){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = res.error || 'Anahtar geçersiz.';
+    return;
+  }
+  localStorage.setItem(LICENSE_STORAGE_KEY, key.toUpperCase());
+  licenseState = { mode:'licensed', daysLeft:null, expiryMs:res.expiryMs };
+  resultEl.style.color = 'var(--green)';
+  resultEl.textContent = `Etkinleştirildi — ${formatLicenseDate(res.expiryMs)} tarihine kadar geçerli.`;
+  document.getElementById('settingsLicenseStatus').textContent = licenseStatusLabel();
+});
+
+/* ---------- KİMLİK DOĞRULAMA (GİRİŞ / KAYIT) ---------- */
+const AUTH_KEY = 'veresiye-auth';
+let auth = null;
+let authMode = 'login';
+
+async function hashPass(pw){
+  try{
+    if(window.crypto && window.crypto.subtle){
+      const enc = new TextEncoder().encode(pw);
+      const buf = await window.crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){}
+  let hash = 0;
+  for(let i=0;i<pw.length;i++){ hash = (hash<<5) - hash + pw.charCodeAt(i); hash |= 0; }
+  return 'fb_' + Math.abs(hash).toString(16);
+}
+
+function loadAuth(){
+  try{
+    const raw = localStorage.getItem(AUTH_KEY);
+    auth = raw ? JSON.parse(raw) : null;
+  }catch(e){ auth = null; }
+}
+
+function setFieldVisible(id, visible){
+  document.getElementById(id).style.display = visible ? 'flex' : 'none';
+}
+
+function setAuthMode(mode){
+  authMode = mode;
+  document.getElementById('authError').textContent = '';
+  document.getElementById('authUsername').value = (mode === 'login' || mode === 'reset') && auth ? (auth.username || '') : '';
+  document.getElementById('authPassword').value = '';
+  document.getElementById('authPasswordConfirm').value = '';
+  document.getElementById('authRecoveryCode').value = '';
+  document.getElementById('authRecoveryCodeConfirm').value = '';
+  document.getElementById('authResetRecoveryInput').value = '';
+  document.getElementById('authResetNewPass').value = '';
+  document.getElementById('authResetNewPassConfirm').value = '';
+
+  const toggleText = document.getElementById('authToggleText');
+  const forgotText = document.getElementById('authForgotText');
+
+  setFieldVisible('authPasswordField', mode === 'login' || mode === 'register');
+  setFieldVisible('authConfirmField', mode === 'register');
+  setFieldVisible('authRecoveryField', mode === 'register');
+  setFieldVisible('authRecoveryConfirmField', mode === 'register');
+  setFieldVisible('authResetRecoveryField', mode === 'reset');
+  setFieldVisible('authResetNewPassField', mode === 'reset');
+  setFieldVisible('authResetNewPassConfirmField', mode === 'reset');
+
+  if(mode === 'register'){
+    document.getElementById('authTitle').textContent = 'Hesap Oluştur';
+    document.getElementById('authSub').textContent = 'Veresiye defterine erişmek için bir kullanıcı adı, şifre ve kurtarma kodu belirle.';
+    document.getElementById('authSubmitBtn').textContent = 'Hesap Oluştur';
+    toggleText.innerHTML = 'Zaten hesabın var mı? <a href="#" id="authToggleLink">Giriş yap</a>';
+    forgotText.innerHTML = '';
+  } else if(mode === 'reset'){
+    document.getElementById('authTitle').textContent = 'Şifreyi Sıfırla';
+    document.getElementById('authSub').textContent = 'Kayıt olurken belirlediğin kurtarma kodunu gir ve yeni bir şifre oluştur.';
+    document.getElementById('authSubmitBtn').textContent = 'Şifreyi Sıfırla';
+    toggleText.innerHTML = '';
+    forgotText.innerHTML = '<a href="#" id="authBackToLoginLink">← Giriş ekranına dön</a>';
+  } else {
+    document.getElementById('authTitle').textContent = 'Giriş Yap';
+    document.getElementById('authSub').textContent = 'Devam etmek için kullanıcı adı ve şifreni gir.';
+    document.getElementById('authSubmitBtn').textContent = 'Giriş Yap';
+    toggleText.innerHTML = 'Hesabın yok mu? <a href="#" id="authToggleLink">Hesap oluştur</a>';
+    forgotText.innerHTML = auth ? '<a href="#" id="authForgotLink">Şifremi unuttum</a>' : '';
+  }
+
+  const toggleLink = document.getElementById('authToggleLink');
+  if(toggleLink){
+    toggleLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      setAuthMode(mode === 'register' ? 'login' : 'register');
+    });
+  }
+  const forgotLink = document.getElementById('authForgotLink');
+  if(forgotLink){
+    forgotLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      setAuthMode('reset');
+    });
+  }
+  const backLink = document.getElementById('authBackToLoginLink');
+  if(backLink){
+    backLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      setAuthMode('login');
+    });
+  }
+  const focusId = (mode === 'login' && auth && auth.username) ? 'authPassword' : 'authUsername';
+  setTimeout(() => document.getElementById(focusId).focus(), 50);
+}
+
+document.getElementById('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('authError');
+  errorEl.textContent = '';
+  const username = document.getElementById('authUsername').value.trim();
+
+  if(authMode === 'register'){
+    const password = document.getElementById('authPassword').value;
+    const confirmPw = document.getElementById('authPasswordConfirm').value;
+    const recovery = document.getElementById('authRecoveryCode').value.trim();
+    const recoveryConfirm = document.getElementById('authRecoveryCodeConfirm').value.trim();
+    if(!username || !password){
+      errorEl.textContent = 'Kullanıcı adı ve şifre gerekli.';
+      return;
+    }
+    if(password.length < 4){
+      errorEl.textContent = 'Şifre en az 4 karakter olmalı.';
+      return;
+    }
+    if(password !== confirmPw){
+      errorEl.textContent = 'Şifreler eşleşmiyor.';
+      return;
+    }
+    if(!recovery || recovery.length < 3){
+      errorEl.textContent = 'Kurtarma kodu en az 3 karakter olmalı.';
+      return;
+    }
+    if(recovery !== recoveryConfirm){
+      errorEl.textContent = 'Kurtarma kodları eşleşmiyor.';
+      return;
+    }
+    const passHash = await hashPass(password);
+    const recoveryHash = await hashPass(recovery.toLowerCase());
+    auth = { username, passHash, recoveryHash };
+    localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+    enterApp();
+
+  } else if(authMode === 'reset'){
+    const recoveryInput = document.getElementById('authResetRecoveryInput').value.trim();
+    const newPass = document.getElementById('authResetNewPass').value;
+    const newPassConfirm = document.getElementById('authResetNewPassConfirm').value;
+    if(!auth){
+      errorEl.textContent = 'Kayıtlı hesap bulunamadı.';
+      return;
+    }
+    if(username !== auth.username){
+      errorEl.textContent = 'Kullanıcı adı hatalı.';
+      return;
+    }
+    if(!auth.recoveryHash){
+      errorEl.textContent = 'Bu hesap için kurtarma kodu tanımlı değil.';
+      return;
+    }
+    const recoveryHash = await hashPass(recoveryInput.toLowerCase());
+    if(recoveryHash !== auth.recoveryHash){
+      errorEl.textContent = 'Kurtarma kodu hatalı.';
+      return;
+    }
+    if(newPass.length < 4){
+      errorEl.textContent = 'Yeni şifre en az 4 karakter olmalı.';
+      return;
+    }
+    if(newPass !== newPassConfirm){
+      errorEl.textContent = 'Yeni şifreler eşleşmiyor.';
+      return;
+    }
+    auth.passHash = await hashPass(newPass);
+    localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+    enterApp();
+
+  } else {
+    const password = document.getElementById('authPassword').value;
+    if(!username || !password){
+      errorEl.textContent = 'Kullanıcı adı ve şifre gerekli.';
+      return;
+    }
+    if(!auth){
+      errorEl.textContent = 'Kayıtlı hesap bulunamadı.';
+      return;
+    }
+    const passHash = await hashPass(password);
+    if(username !== auth.username || passHash !== auth.passHash){
+      errorEl.textContent = 'Kullanıcı adı veya şifre hatalı.';
+      return;
+    }
+    enterApp();
+  }
+});
+
+document.getElementById('tbLogout').addEventListener('click', async () => {
+  const ok = await customConfirm('Çıkış yapmak istiyor musun?', { title:'Çıkış Yap' });
+  if(!ok) return;
+  selectedCustomerId = null;
+  document.getElementById('settingsOverlay').classList.remove('show');
+  document.getElementById('modalOverlay').classList.remove('show');
+  document.getElementById('editCustOverlay').classList.remove('show');
+  showAuthScreen();
+});
+
+function showAuthScreen(){
+  loadAuth();
+  document.getElementById('authOverlay').classList.add('show');
+  setAuthMode(auth ? 'login' : 'register');
+}
+
+function enterApp(){
+  document.getElementById('authOverlay').classList.remove('show');
+  document.getElementById('welcomeUser').textContent = auth ? auth.username : '';
+  loadData();
+  setTimeout(() => checkReminders(false), 3000);
+  setTimeout(() => checkAutoBackup(false), 5000);
+}
+
+function initAuth(){
+  loadAuth();
+  showAuthScreen();
+}
+
+/* ---------- HESAP (kullanıcı adı / şifre değiştir) — Ayarlar penceresi içinde ---------- */
+document.getElementById('acctSave').addEventListener('click', async () => {
+  const resultEl = document.getElementById('acctResult');
+  resultEl.style.color = 'var(--red)';
+  const newUsername = document.getElementById('acctUsername').value.trim();
+  const currentPass = document.getElementById('acctCurrentPass').value;
+  const newPass = document.getElementById('acctNewPass').value;
+  const newPassConfirm = document.getElementById('acctNewPassConfirm').value;
+  const newRecovery = document.getElementById('acctNewRecovery').value.trim();
+  const newRecoveryConfirm = document.getElementById('acctNewRecoveryConfirm').value.trim();
+
+  if(!newUsername){ resultEl.textContent = 'Kullanıcı adı boş olamaz.'; return; }
+  const wantsPasswordChange = !!(newPass || newPassConfirm);
+  const wantsRecoveryChange = !!(newRecovery || newRecoveryConfirm);
+  const wantsUsernameChange = newUsername !== auth.username;
+
+  if(!wantsPasswordChange && !wantsRecoveryChange && !wantsUsernameChange){
+    resultEl.style.color = 'var(--text-faint)';
+    resultEl.textContent = 'Değişecek bir şey yok.';
+    return;
+  }
+  if(!currentPass){ resultEl.textContent = 'Değişiklik için mevcut şifreni girmelisin.'; return; }
+  const curHash = await hashPass(currentPass);
+  if(curHash !== auth.passHash){ resultEl.textContent = 'Mevcut şifre yanlış.'; return; }
+
+  if(wantsPasswordChange){
+    if(newPass.length < 4){ resultEl.textContent = 'Yeni şifre en az 4 karakter olmalı.'; return; }
+    if(newPass !== newPassConfirm){ resultEl.textContent = 'Yeni şifreler eşleşmiyor.'; return; }
+    auth.passHash = await hashPass(newPass);
+  }
+  if(wantsRecoveryChange){
+    if(newRecovery.length < 3){ resultEl.textContent = 'Kurtarma kodu en az 3 karakter olmalı.'; return; }
+    if(newRecovery !== newRecoveryConfirm){ resultEl.textContent = 'Kurtarma kodları eşleşmiyor.'; return; }
+    auth.recoveryHash = await hashPass(newRecovery.toLowerCase());
+  }
+  auth.username = newUsername;
+  localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+  document.getElementById('welcomeUser').textContent = auth.username;
+  document.getElementById('acctCurrentPass').value = '';
+  document.getElementById('acctNewPass').value = '';
+  document.getElementById('acctNewPassConfirm').value = '';
+  document.getElementById('acctNewRecovery').value = '';
+  document.getElementById('acctNewRecoveryConfirm').value = '';
+  resultEl.style.color = 'var(--green)';
+  resultEl.textContent = 'Hesap bilgilerin güncellendi.';
+});
+
+/* ---------- MÜŞTERİ BİLGİLERİNİ DÜZENLE ---------- */
+document.getElementById('custEditBtn').addEventListener('click', () => {
+  const cust = state.customers.find(c => c.id === selectedCustomerId);
+  if(!cust) return;
+  document.getElementById('editCustName').value = cust.name;
+  document.getElementById('editCustPhone').value = cust.phone || '';
+  document.getElementById('editCustOverlay').classList.add('show');
+});
+document.getElementById('editCustCancel').addEventListener('click', () => {
+  document.getElementById('editCustOverlay').classList.remove('show');
+});
+document.getElementById('editCustSave').addEventListener('click', () => {
+  const cust = state.customers.find(c => c.id === selectedCustomerId);
+  if(!cust) return;
+  const name = document.getElementById('editCustName').value.trim();
+  if(!name) return;
+  cust.name = name;
+  cust.phone = document.getElementById('editCustPhone').value.trim();
+  document.getElementById('editCustOverlay').classList.remove('show');
+  saveData();
+  render();
+});
+document.getElementById('editCustDelete').addEventListener('click', async () => {
+  const cust = state.customers.find(c => c.id === selectedCustomerId);
+  if(!cust) return;
+  const ok = await customConfirm(`${cust.name} adlı müşteriyi ve tüm kayıtlarını silmek istiyor musunuz? Bu işlem geri alınamaz.`, { title:'Müşteriyi Sil', okText:'Sil', danger:true });
+  if(!ok) return;
+  state.customers = state.customers.filter(c => c.id !== selectedCustomerId);
+  state.transactions = state.transactions.filter(t => t.customerId !== selectedCustomerId);
+  selectedCustomerId = null;
+  document.getElementById('editCustOverlay').classList.remove('show');
+  saveData();
+  render();
+});
+
+/* ---------- YAZDIRMA ---------- */
+function printNowStr(){
+  return new Date().toLocaleString('tr-TR');
+}
+
+async function renderPrintOutput(html, filename){
+  if(typeof window.electronAPI !== 'undefined' && window.electronAPI.printPreview){
+    const res = await window.electronAPI.printPreview({ html, filename });
+    if(!res.ok){
+      await customAlert('Önizleme oluşturulamadı: ' + (res.error || 'bilinmeyen hata'), { title:'Yazdırma Hatası' });
+    }
+    return;
+  }
+  // Electron dışı bir ortamda (ör. doğrudan tarayıcıda) çalışıyorsa yedek yöntem
+  document.getElementById('printArea').innerHTML = html;
+  window.print();
+}
+
+async function printAllBalances(){
+  const btn = document.getElementById('printAllBtn');
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '🖨 Hazırlanıyor...';
+
+  const rows = state.customers
+    .slice()
+    .sort((a,b) => a.name.localeCompare(b.name, 'tr'))
+    .map(c => {
+      const bal = customerBalance(c.id);
+      const nearTx = nearestDueTx(c.id);
+      const dueCell = (bal > 0 && nearTx) ? formatDueDateTime(nearTx.dueDate) : '—';
+      const balCell = bal > 0 ? fmt(bal) : (bal < 0 ? ('+' + fmt(Math.abs(bal))) : 'Temiz');
+      return `<tr>
+        <td>${escapeHtml(c.name)}</td>
+        <td>${escapeHtml(c.phone || '—')}</td>
+        <td class="num">${balCell}</td>
+        <td>${dueCell}</td>
+      </tr>`;
+    }).join('');
+
+  const total = state.customers.reduce((sum,c) => {
+    const b = customerBalance(c.id);
+    return sum + (b > 0 ? b : 0);
+  }, 0);
+
+  const html = `
+    <div class="print-title">Veresiye Defteri — Bakiye Raporu</div>
+    <div class="print-meta">Oluşturulma: ${printNowStr()} · ${state.customers.length} müşteri</div>
+    <table class="print-table">
+      <thead>
+        <tr><th>Müşteri</th><th>Telefon</th><th class="num">Bakiye</th><th>En Yakın Vade</th></tr>
+      </thead>
+      <tbody>
+        ${rows || '<tr><td colspan="4">Kayıtlı müşteri yok.</td></tr>'}
+        <tr class="print-total-row"><td colspan="2">Toplam Alacak</td><td class="num">${fmt(total)}</td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="print-footer">Veresiye Defteri uygulaması ile oluşturulmuştur.</div>
+  `;
+  await renderPrintOutput(html, 'bakiye-raporu');
+  btn.disabled = false;
+  btn.textContent = originalLabel;
+}
+
+async function printCustomerDetail(custId){
+  const cust = state.customers.find(c => c.id === custId);
+  if(!cust) return;
+
+  const btn = document.getElementById('printCustBtn');
+  btn.disabled = true;
+
+  const txs = state.transactions
+    .filter(t => t.customerId === custId)
+    .sort((a,b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+
+  let running = 0;
+  const rows = txs.map(t => {
+    running += (t.type === 'debt' ? t.amount : -t.amount);
+    const dateStr = new Date(t.date + 'T00:00:00').toLocaleDateString('tr-TR');
+    const dueSub = (t.type === 'debt' && t.dueDate) ? `<div class="print-sub">vade: ${formatDueDateTime(t.dueDate)}</div>` : '';
+    return `<tr>
+      <td>${dateStr}</td>
+      <td>${escapeHtml(t.description || '')}${dueSub}</td>
+      <td class="num">${t.type === 'debt' ? fmt(t.amount) : ''}</td>
+      <td class="num">${t.type === 'payment' ? fmt(t.amount) : ''}</td>
+      <td class="num">${fmt(running)}</td>
+    </tr>`;
+  }).join('');
+
+  const bal = customerBalance(custId);
+  const balLabel = bal > 0 ? fmt(bal) : (bal < 0 ? ('+' + fmt(Math.abs(bal))) : 'Temiz');
+
+  const html = `
+    <div class="print-title">${escapeHtml(cust.name)}</div>
+    <div class="print-meta">${cust.phone ? escapeHtml(cust.phone) + ' · ' : ''}Oluşturulma: ${printNowStr()}</div>
+    <table class="print-table">
+      <thead>
+        <tr><th>Tarih</th><th>Açıklama</th><th class="num">Borç</th><th class="num">Ödeme</th><th class="num">Bakiye</th></tr>
+      </thead>
+      <tbody>
+        ${rows || '<tr><td colspan="5">Henüz kayıt yok.</td></tr>'}
+        <tr class="print-total-row"><td colspan="4">Güncel Bakiye</td><td class="num">${balLabel}</td></tr>
+      </tbody>
+    </table>
+    <div class="print-footer">Veresiye Defteri uygulaması ile oluşturulmuştur.</div>
+  `;
+  await renderPrintOutput(html, `musteri-${cust.name.replace(/\s+/g,'-')}`);
+  btn.disabled = false;
+}
+
+document.getElementById('printAllBtn').addEventListener('click', printAllBalances);
+document.getElementById('printCustBtn').addEventListener('click', () => {
+  if(!selectedCustomerId) return;
+  printCustomerDetail(selectedCustomerId);
+});
+document.getElementById('exportCustCsvBtn').addEventListener('click', () => {
+  if(!selectedCustomerId) return;
+  exportCustomerCSV(selectedCustomerId);
+});
+
+/* ---------- YEDEKLEME ---------- */
+const SAFETY_BACKUP_KEY = 'veresiye-safety-backup';
+
+function backupFileName(prefix){
+  return `${prefix || 'veresiye-yedek'}-${todayStr()}.json`;
+}
+
+function buildBackupJSON(){
+  return JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    customers: state.customers,
+    transactions: state.transactions
+  }, null, 2);
+}
+
+function downloadJSONFile(filename, jsonContent){
+  const blob = new Blob([jsonContent], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- CSV DIŞA AKTARIM ---------- */
+function csvEscape(val){
+  const s = String(val === undefined || val === null ? '' : val);
+  if(/[";\n]/.test(s)) return '"' + s.replace(/"/g,'""') + '"';
+  return s;
+}
+
+function downloadCSV(filename, rows){
+  const csv = rows.map(r => r.map(csvEscape).join(';')).join('\r\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportAllBalancesCSV(){
+  const header = ['Müşteri','Telefon','Bakiye','En Yakın Vade'];
+  const rows = [header];
+  state.customers.slice().sort((a,b) => a.name.localeCompare(b.name, 'tr')).forEach(c => {
+    const bal = customerBalance(c.id);
+    const nearTx = nearestDueTx(c.id);
+    const dueCell = (bal > 0 && nearTx) ? formatDueDateTime(nearTx.dueDate) : '';
+    rows.push([c.name, c.phone || '', bal.toFixed(2), dueCell]);
+  });
+  downloadCSV(`bakiye-raporu-${todayStr()}.csv`, rows);
+}
+
+function exportCustomerCSV(custId){
+  const cust = state.customers.find(c => c.id === custId);
+  if(!cust) return;
+  const txs = state.transactions
+    .filter(t => t.customerId === custId)
+    .sort((a,b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+  const header = ['Tarih','Açıklama','Borç','Ödeme','Bakiye','Vade'];
+  const rows = [header];
+  let running = 0;
+  txs.forEach(t => {
+    running += (t.type === 'debt' ? t.amount : -t.amount);
+    rows.push([
+      t.date,
+      t.description || '',
+      t.type === 'debt' ? t.amount.toFixed(2) : '',
+      t.type === 'payment' ? t.amount.toFixed(2) : '',
+      running.toFixed(2),
+      t.dueDate ? formatDueDateTime(t.dueDate) : ''
+    ]);
+  });
+  downloadCSV(`musteri-${cust.name.replace(/\s+/g,'-')}-${todayStr()}.csv`, rows);
+}
+
+document.getElementById('exportCsvBtn').addEventListener('click', exportAllBalancesCSV);
+
+function downloadBackupFile(){
+  downloadJSONFile(backupFileName('veresiye-yedek'), buildBackupJSON());
+}
+
+function saveSafetyBackup(){
+  const json = buildBackupJSON();
+  try{ localStorage.setItem(SAFETY_BACKUP_KEY, json); }catch(e){}
+  downloadJSONFile(backupFileName('guvenlik-kopyasi-geri-yuklemeden-once'), json);
+}
+
+document.getElementById('backupNowBtn').addEventListener('click', downloadBackupFile);
+
+document.getElementById('restoreBackupBtn').addEventListener('click', () => {
+  document.getElementById('restoreFileInput').click();
+});
+document.getElementById('restoreFileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    let data;
+    try{
+      data = JSON.parse(reader.result);
+    }catch(err){
+      await customAlert('Dosya okunamadı — geçerli bir yedek dosyası değil.', { title:'Hata' });
+      return;
+    }
+    if(!data || !Array.isArray(data.customers) || !Array.isArray(data.transactions)){
+      await customAlert('Bu dosya geçerli bir Veresiye Defteri yedeği gibi görünmüyor.', { title:'Hata' });
+      return;
+    }
+    const ok = await customConfirm(
+      `Bu yedek ${data.customers.length} müşteri içeriyor. Mevcut tüm verilerin yerine bunu yüklemek istiyor musun? Şu anki verilerin bir güvenlik kopyası otomatik olarak indirilecek.`,
+      { title:'Yedeği Geri Yükle', okText:'Geri Yükle', danger:true }
+    );
+    if(!ok) return;
+    saveSafetyBackup();
+    state = { customers: data.customers, transactions: data.transactions };
+    selectedCustomerId = null;
+    saveData();
+    render();
+    await customAlert('Yedek başarıyla geri yüklendi. Önceki verilerinin güvenlik kopyası indirilenler klasörüne kaydedildi.', { title:'Tamamlandı' });
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('restoreSafetyBtn').addEventListener('click', async () => {
+  let raw;
+  try{ raw = localStorage.getItem(SAFETY_BACKUP_KEY); }catch(e){}
+  if(!raw){
+    await customAlert('Henüz bir güvenlik kopyası oluşmamış. Bu yalnızca bir yedek geri yüklendikten sonra kullanılabilir.', { title:'Güvenlik Kopyası Yok' });
+    return;
+  }
+  let data;
+  try{ data = JSON.parse(raw); }catch(e){
+    await customAlert('Güvenlik kopyası bozulmuş görünüyor.', { title:'Hata' });
+    return;
+  }
+  const ok = await customConfirm(
+    `Son geri yükleme öncesindeki verilerine (${data.customers.length} müşteri) dönmek istiyor musun? Şu anki veriler değişecek.`,
+    { title:'Güvenlik Kopyasına Dön', okText:'Geri Dön', danger:true }
+  );
+  if(!ok) return;
+  state = { customers: data.customers, transactions: data.transactions };
+  selectedCustomerId = null;
+  saveData();
+  render();
+  await customAlert('Güvenlik kopyasındaki verilere geri dönüldü.', { title:'Tamamlandı' });
+});
+
+async function sendBackupEmailNow(){
+  if(typeof window.electronAPI === 'undefined' || !window.electronAPI.sendEmail){
+    return { ok:false, error:'E-posta gönderimi yalnızca masaüstü uygulamasında çalışır.' };
+  }
+  const to = settings.backupMailTo || settings.mailTo || settings.smtpUser;
+  return await window.electronAPI.sendEmail({
+    smtp: { host: settings.smtpHost, port: settings.smtpPort, user: settings.smtpUser, pass: settings.smtpPass },
+    mail: {
+      to,
+      subject: `Veresiye Defteri Yedek — ${todayStr()}`,
+      text: `Ekte ${state.customers.length} müşteri ve ${state.transactions.length} kayıt içeren yedek dosyan bulunuyor.`,
+      html: `<p>Ekte <b>${state.customers.length}</b> müşteri ve <b>${state.transactions.length}</b> kayıt içeren yedek dosyan bulunuyor.</p>`,
+      attachment: { filename: backupFileName('veresiye-yedek'), content: buildBackupJSON() }
+    }
+  });
+}
+
+document.getElementById('testBackupMailBtn').addEventListener('click', async () => {
+  const resultEl = document.getElementById('backupResult');
+  const mailTo = document.getElementById('stBackupMailTo').value.trim();
+  const smtpHost = document.getElementById('stSmtpHost').value.trim();
+  const smtpUser = document.getElementById('stSmtpUser').value.trim();
+  const smtpPass = document.getElementById('stSmtpPass').value;
+  if(!smtpHost || !smtpUser || !smtpPass){
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = 'Önce yukarıdaki e-posta bildirimi SMTP bilgilerini doldurup kaydet.';
+    return;
+  }
+  resultEl.style.color = 'var(--text-faint)';
+  resultEl.textContent = 'Gönderiliyor...';
+  settings.backupMailTo = mailTo;
+  const res = await sendBackupEmailNow();
+  if(res && res.ok){
+    resultEl.style.color = 'var(--green)';
+    resultEl.textContent = 'Yedek e-postana gönderildi.';
+    settings.lastBackupSentAt = Date.now();
+    saveSettings();
+  } else {
+    resultEl.style.color = 'var(--red)';
+    resultEl.textContent = 'Gönderilemedi: ' + (res && res.error ? res.error : 'bilinmeyen hata');
+  }
+});
+
+async function checkAutoBackup(force){
+  if(!settings.autoBackup) return;
+  if(!settings.smtpHost || !settings.smtpUser || !settings.smtpPass) return;
+  const intervalMs = (settings.backupIntervalDays || 7) * 86400000;
+  const last = settings.lastBackupSentAt || 0;
+  if(!force && (Date.now() - last) < intervalMs) return;
+  const res = await sendBackupEmailNow();
+  if(res && res.ok){
+    settings.lastBackupSentAt = Date.now();
+    saveSettings();
+  }
+}
+
+/* ---------- ŞİFRE GÖSTER/GİZLE ---------- */
+document.querySelectorAll('.pw-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.target);
+    if(!input) return;
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁' : '🙈';
+  });
+});
+
+loadSettings();
+applyTheme(settings.theme);
+if(settings.desktopNotif) requestDesktopPermission();
+setInterval(() => checkReminders(false), 60 * 60 * 1000);
+setInterval(() => checkAutoBackup(false), 60 * 60 * 1000);
+setInterval(() => enforceLicenseGate(), 60 * 60 * 1000);
+
+(async function startApp(){
+  const ok = await enforceLicenseGate();
+  if(ok) initAuth();
+})();
+</script>
+</body>
+</html>
